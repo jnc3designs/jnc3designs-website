@@ -2,7 +2,7 @@
 
 ## Development branch handoff
 
-For the `forge-125-command-center` branch, read [Forge #125 scope and verification](FORGE-125-COMMAND-CENTER.md) alongside CURRENT-STATUS.md. This branch starts the operational-release track; the production checkpoint below is unchanged.
+For the `forge-125-command-center` branch, read [Forge #126 setup and pilot checklist](FORGE-126-BUSINESS-WORKSPACE.md) and [Forge #125 scope and verification](FORGE-125-COMMAND-CENTER.md) alongside CURRENT-STATUS.md. This branch starts the operational-release track; the production checkpoint below is unchanged.
 
 Welcome to the JNC OS project.
 

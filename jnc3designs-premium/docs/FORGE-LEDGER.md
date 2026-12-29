@@ -1175,3 +1175,18 @@ Status: implemented on development branch, pending authenticated preview and pro
 - See [Forge #125 scope and verification](FORGE-125-COMMAND-CENTER.md).
 
 Production remains at Forge #124.
+
+
+---
+
+# Forge #126 — Persistent Business Workspace
+
+Status: Development implementation; authenticated preview storage verification pending.
+
+- Customer directory with archive/restore, quote calculator and saved quotes.
+- Quote-to-order conversion, direct orders, stages, deadlines and rush priority.
+- Manual received payments, void corrections, balance calculation, real record-derived dashboard and order queue.
+- Clerk-authenticated Redis workspace scoped to account and deployment environment; optimistic revision checks with atomic writes.
+- Preview records are not automatically migrated to production. No live printer commands, Square charges, storefront edits or production merge.
+
+See [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md) for setup and pilot verification.

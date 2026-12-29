@@ -1,8 +1,7 @@
 import OperationsHeader from "../../../components/OperationsHeader";
-import JNCCard from "../../../components/JNCCard";
 import Badge from "../../../components/Badge";
 import FleetPanel from "../../../components/command-center/FleetPanel";
-import ProductionQueue from "../../../components/ProductionQueue";
+import { BusinessProductionQueue } from "../../../components/business/BusinessWorkspace";
 
 export default function ProductionPage() {
   return (
@@ -30,31 +29,8 @@ export default function ProductionPage() {
         <FleetPanel detailed />
       </section>
 
-      <ProductionQueue />
+      <BusinessProductionQueue />
 
-      <section className="section">
-        <Badge color="blue">
-          🛠 Production Management
-        </Badge>
-
-        <div className="operations-grid">
-          <JNCCard hover={false}>
-            <h3>⚠ Maintenance</h3>
-
-            <p>
-              Track nozzle changes, lubrication, and scheduled maintenance.
-            </p>
-          </JNCCard>
-
-          <JNCCard hover={false}>
-            <h3>📈 Production Metrics</h3>
-
-            <p>
-              Future print statistics and printer utilization.
-            </p>
-          </JNCCard>
-        </div>
-      </section>
     </main>
   );
 }

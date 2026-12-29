@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FleetPanel from "./FleetPanel";
+import { BusinessSnapshot } from "../business/BusinessWorkspace";
 
 export default function CommandCenterOverview({ catalog }) {
   return (
@@ -7,12 +8,7 @@ export default function CommandCenterOverview({ catalog }) {
       <div className="cc-page-head"><div><h1>Command Center</h1><p>Production and business at a glance.</p></div><Link className="cc-button cc-primary" href="/admin/orders">View orders</Link></div>
       <FleetPanel />
       <div className="cc-bottom-grid">
-        <section className="cc-panel">
-          <div className="cc-section-heading"><div><h2>Business snapshot</h2><p>Persistent business records are not connected yet.</p></div><span className="cc-status cc-status-unknown">Setup needed</span></div>
-          <div className="cc-business-grid">{["Active orders", "Payments received", "Outstanding balances"].map((label) => <div className="cc-business-stat" key={label}><span>{label}</span><strong>—</strong><small>Awaiting data</small></div>)}</div>
-          <div className="cc-divider" />
-          <div className="cc-list"><Link href="/admin/orders"><strong>Customer orders</strong><span>Demo workspace · view</span></Link><Link href="/admin/customers"><strong>Customers</strong><span>Static records · view</span></Link><Link href="/admin/production"><strong>Production queue</strong><span>Demo workspace · view</span></Link></div>
-        </section>
+        <BusinessSnapshot />
         <section className="cc-panel">
           <div className="cc-section-heading"><div><h2>JNC3 Supply catalog</h2><p>Static catalog snapshot; verify against physical stock.</p></div><Link className="cc-button" href="/admin/inventory">Inventory</Link></div>
           <div className="cc-catalog-grid">

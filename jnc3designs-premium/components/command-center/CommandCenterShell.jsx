@@ -13,6 +13,7 @@ const navigation = [
     { label: "Print farm & production", href: "/admin/production", symbol: "▣" },
   ] },
   { group: "Business", items: [
+    { label: "Quotes", href: "/admin/quotes", symbol: "▧" },
     { label: "Customer orders", href: "/admin/orders", symbol: "▤" },
     { label: "Customers", href: "/admin/customers", symbol: "◎" },
     { label: "Filament inventory", href: "/admin/inventory", symbol: "◉" },
@@ -23,10 +24,8 @@ const navigation = [
 ];
 
 const notices = {
-  "/admin/orders": "Demo records only — orders and payments are not yet saved to a business database.",
-  "/admin/customers": "Static reference records — customer editing and persistent history are not connected.",
   "/admin/inventory": "Catalog snapshot — quantities are source-code values, not a verified physical stock count.",
-  "/admin/production": "Printer readings are read-only. Production queue records are demonstrations until order storage is connected.",
+  "/admin/production": "Printer readings are read-only. The production queue comes from your saved orders; it does not control printers.",
   "/admin/forge": "Development workspace — engineering examples are not operational business tools.",
 };
 
@@ -39,7 +38,7 @@ export default function CommandCenterShell({ children }) {
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
-  const overview = pathname === "/admin";
+  const overview = ["/admin", "/admin/customers", "/admin/quotes", "/admin/orders"].includes(pathname);
   const active = navigation.flatMap(({ items }) => items).find(({ href }) => href === pathname);
   return (
     <div className="cc-shell">
@@ -66,7 +65,7 @@ export default function CommandCenterShell({ children }) {
             </div>
           ))}
         </nav>
-        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #125</small></div></div>
+        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #126</small></div></div>
       </aside>
       {menuOpen && <button type="button" className="cc-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="cc-main">

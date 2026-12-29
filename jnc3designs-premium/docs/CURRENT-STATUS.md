@@ -1,8 +1,8 @@
 # JNC OS — Current Status
 
-## Development branch checkpoint — Forge #125
+## Development branch checkpoint — Forge #126
 
-Branch: `forge-125-command-center`. The compact JNC3 Command Center interface and shared fleet panel are in development; this is not a production deployment or an operational business database. Production remains at verified Forge #124. See [Forge #125 scope and verification](FORGE-125-COMMAND-CENTER.md). The next business milestone is secure persistent storage and customer/order workflows. Forge #123 remains open pending live Bridge verification and measured function usage. Do not restart Bridge publishing until verified.
+Branch: `forge-125-command-center`. Forge #126 implements the first persistent business workflow: customers, quotes, orders, received payments and a manual production queue. The new interface and business API are for preview pilot verification, not production deployment. Production remains at verified Forge #124. See [Forge #126 setup and pilot checklist](FORGE-126-BUSINESS-WORKSPACE.md) and [Forge #125 scope](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open pending live Bridge verification and measured function usage. Do not restart Bridge publishing until verified.
 
 ---
 
