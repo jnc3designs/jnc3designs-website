@@ -16,7 +16,7 @@ v0.32
 
 Forge #124 — Website Refocus / Storefront Simplification
 
-Status: Locally Verified — Deployment Pending
+Status: Complete — Production Verified
 
 This checkpoint takes precedence over older milestone
 descriptions and historical architecture snapshots below.
@@ -114,7 +114,7 @@ Remaining website optimization:
 - Verify end-to-end fleet telemetry.
 - Verify actual Vercel usage reduction.
 
-Resume Forge #123 after Forge #124 deployment verification.
+Forge #124 deployment verified. Resume Forge #123 next.
 
 ## Development Environment
 
@@ -139,8 +139,6 @@ Dependency security checkpoint: `24dac01`
 
 ## Outstanding Verification
 
-- Production Vercel deployment.
-- Authenticated Mission Control access.
 - Independent Redis connectivity verification.
 - Vercel Redis environment warnings.
 - End-to-end custom quote submission.
@@ -148,11 +146,10 @@ Dependency security checkpoint: `24dac01`
 
 ## Immediate Development Priority
 
-1. Complete Forge #124 documentation.
-2. Commit and deploy Forge #124.
-3. Verify production website behavior.
-4. Resume Forge #123 telemetry optimization.
-5. Continue Production Queue Intelligence.
+1. Resume Forge #123 telemetry optimization.
+2. Verify Vercel function usage reduction.
+3. Verify end-to-end fleet telemetry.
+4. Continue Production Queue Intelligence.
 
 ---
 
@@ -600,5 +597,71 @@ The objective is to evolve Mission Control from production monitoring into produ
 ---
 
 # Forge Principle
+
+BUILD ONCE. IMPROVE FOREVER.
+
+---
+
+# Forge #124 — Production Closure
+
+Date: December 28, 2026
+
+Status: Complete — Production Verified
+
+Implementation Git checkpoint: `964716a`
+
+Dependency security checkpoint: `24dac01`
+
+Canonical production domain:
+
+https://www.jnc3designs.com
+
+## Deployment
+
+- GitHub main synchronized.
+- Vercel Production deployment reached Ready.
+- Deployment duration: 14 seconds.
+- Dependency security deployment also verified.
+
+## Production Acceptance
+
+- Four public pages returned HTTP 200.
+- Five storefront routes returned HTTP 307 to the homepage.
+- Production public route tests: 9/9 passed.
+- Production visual inspection: 9/9 passed.
+- Authenticated administrative verification: 7/7 passed.
+
+## Administrative Verification
+
+- Clerk sign-in page loaded.
+- Authentication succeeded.
+- Mission Control loaded.
+- Orders workspace loaded.
+- Inventory workspace loaded.
+- Production workspace loaded.
+- Forge workspace loaded.
+
+Unauthenticated curl requests to the production admin
+route returned HTTP 404. Browser authentication and
+authenticated workspace access were subsequently verified.
+
+The exact reason for the different curl response was
+not independently established.
+
+## Outstanding Infrastructure Verification
+
+- Independent Redis connectivity verification.
+- Vercel Redis environment warnings.
+- End-to-end custom quote submission.
+- Bridge remote repository synchronization.
+- Telemetry polling optimization.
+
+These remain separate follow-up items.
+
+## Next Forge
+
+Resume Forge #123 — Telemetry and Vercel Usage Optimization.
+
+JNC Bridge remains intentionally stopped.
 
 BUILD ONCE. IMPROVE FOREVER.
