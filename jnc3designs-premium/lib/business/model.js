@@ -2,7 +2,8 @@
 export const STAGES = ["Awaiting payment", "Queued", "Printing", "Quality check", "Ready for pickup", "Completed", "Cancelled"];
 export const METHODS = ["Cash", "Cash App", "Venmo", "Zelle", "PayPal", "Square", "Other"];
 export const MATERIALS = ["PLA", "PLA+", "PETG", "ASA", "ABS", "TPU", "Other"];
-export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [] });
+export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [] });
+export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? []}; }
 export const usd = cents => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 export class BusinessError extends Error { constructor(message, status=400) { super(message); this.status=status; } }
 const fail = (message, status) => { throw new BusinessError(message, status); };
@@ -28,6 +29,22 @@ const date = (value, label) => {
 const choice = (value, choices, label) => { if (!choices.includes(value)) fail(label + " is invalid."); return value; };
 const record = (records, id, label) => { const item = records.find(x => x.id === id); if (!item) fail(label + " not found.", 404); return item; };
 const cap = (records) => { if (records.length >= 1500) fail("Workspace record limit reached. Export your records and contact support.", 409); };
+export const stockAmount = item => item.kind==="production" ? item.remainingGrams : item.rolls;
+export const stockLow = item => stockAmount(item)<=item.threshold;
+export const spoolLabel = item => [item.brand,item.material,item.color].join(" ");
+export const costPerKg = item => item.costCents==null ? null : Math.round(item.costCents*1000/item.weightGrams)/100;
+export function inventoryStats(workspace) {
+  const rows=workspace.inventory??[], movements=workspace.movements??[];
+  const production=rows.filter(x=>x.kind==="production"), retail=rows.filter(x=>x.kind==="retail");
+  const knownValue=rows.reduce((n,x)=>n+(x.costCents==null?0:(x.kind==="production"?Math.round(x.costCents*x.remainingGrams/x.weightGrams):x.costCents*x.rolls)),0);
+  return {productionGrams:production.reduce((n,x)=>n+x.remainingGrams,0), productionSpools:production.filter(x=>x.remainingGrams>0).length, retailRolls:retail.reduce((n,x)=>n+x.rolls,0), low:rows.filter(stockLow).length, knownValue, unknown:rows.filter(x=>stockAmount(x)>0&&x.costCents==null).length, usedGrams:movements.filter(x=>x.type==="usage"&&!x.voidedAt).reduce((n,x)=>n-x.delta,0)};
+}
+export function quoteInventoryInput(workspace,input) {
+  if(!input.inventoryId)return input;
+  const spool=record(workspace.inventory??[],input.inventoryId,"Production spool");
+  if(spool.kind!=="production"||spool.remainingGrams<=0||spool.costCents==null)fail("Select an available production spool with a known cost.");
+  return {...input,costPerKg:costPerKg(spool)};
+}
 export function quoteCalculation(input) {
   const mode = choice(input.mode, ["material", "full"], "Pricing method");
   const grams = number(input.grams,"Filament grams per unit",0,100000);
@@ -57,7 +74,7 @@ export function businessStats(workspace) {
 }
 export function applyBusinessAction(workspace, action, value, deps) {
   if (!value || typeof value !== "object" || Array.isArray(value)) fail("Invalid request.");
-  const data = structuredClone(workspace);
+  const data = structuredClone(normalizeWorkspace(workspace));
   const now = deps.now, id = deps.id;
   const customerFor = customerId => { const c=record(data.customers,customerId,"Customer"); if (c.archived) fail("Customer is archived."); return c; };
   const customerFields = () => ({
@@ -65,6 +82,25 @@ export function applyBusinessAction(workspace, action, value, deps) {
     email: text(value.email,"Email",200), phone: text(value.phone,"Phone",60), notes: text(value.notes,"Notes",2000),
   });
   const orderFields = () => ({ item: text(value.item,"Project",200,true), quantity: number(value.quantity,"Quantity",1,100000,true), dueDate: date(value.dueDate,"Due date"), priority: choice(value.priority,["Standard","Rush"],"Priority"), notes: text(value.notes,"Notes",2000) });
+  const inventoryFields=(v,kind)=>({
+    brand:text(v.brand,"Brand",100,true),material:text(v.material,"Material",80,true),color:text(v.color,"Color",100,true),
+    label:text(v.label,"Spool label",80),weightGrams:number(v.weightGrams,"Full roll net grams",1,50000,true),
+    costCents:v.cost===""||v.cost==null?null:cents(v.cost,"Purchase cost per roll"),
+    threshold:number(v.threshold,"Low-stock threshold",0,kind==="production"?50000:10000,true)
+  });
+  const move=(item,type,delta,reason,extra={})=>{
+    if(data.movements.length>=5000) fail("Movement history limit reached. Export records before continuing.",409);
+    data.movements.unshift({id:id(),itemId:item.id,label:spoolLabel(item),kind:item.kind,type,delta,balance:stockAmount(item),reason,at:now,...extra});
+  };
+  const addInventory=(v,kind,catalogId=null)=>{
+    cap(data.inventory);const fields=inventoryFields(v,kind);
+    const item={id:id(),kind,...fields,catalogId,createdAt:now,updatedAt:now};
+    if(kind==="production"){
+      item.remainingGrams=number(v.remainingGrams,"Remaining filament grams",0,item.weightGrams,true);
+      if(item.threshold>item.weightGrams)fail("Threshold cannot exceed full spool weight.");
+    }else item.rolls=number(v.rolls,"Available rolls",0,10000,true);
+    data.inventory.unshift(item);move(item,"opening",stockAmount(item),"Opening stock");return item;
+  };
   switch(action) {
     case "customer.create": {
       cap(data.customers);
@@ -84,8 +120,9 @@ export function applyBusinessAction(workspace, action, value, deps) {
       const item=record(data.customers,value.id,"Customer");item.archived=false;item.updatedAt=now;break;
     }
     case "quote.create": {
-      cap(data.quotes); const customer=customerFor(value.customerId); const price=quoteCalculation(value);
-      data.quotes.unshift({id:id(),customerId:customer.id,customerName:customer.name,company:customer.company,item:text(value.item,"Project",200,true),notes:text(value.notes,"Notes",2000),...price,createdAt:now,orderId:null}); break;
+      cap(data.quotes); const customer=customerFor(value.customerId); const costInput=quoteInventoryInput(data,value); const price=quoteCalculation(costInput);
+      const spool=value.inventoryId?record(data.inventory,value.inventoryId,"Production spool"):null;
+      data.quotes.unshift({id:id(),customerId:customer.id,customerName:customer.name,company:customer.company,item:text(value.item,"Project",200,true),notes:text(value.notes,"Notes",2000),...price,inventoryId:spool?.id??null,inventoryLabel:spool?spoolLabel(spool):null,createdAt:now,orderId:null}); break;
     }
     case "quote.convert": {
       const q=record(data.quotes,value.id,"Quote");
@@ -119,6 +156,65 @@ export function applyBusinessAction(workspace, action, value, deps) {
       payment.voidedAt=now;payment.voidReason=reason;o.updatedAt=now;
       if(o.stage==="Queued" && balanceCents(o)>0)o.stage="Awaiting payment";
       break;
+    }
+    case "inventory.create": {
+      addInventory(value,choice(value.kind,["production","retail"],"Inventory type"));break;
+    }
+    case "inventory.import": {
+      if(!Array.isArray(value.rows)||!value.rows.length||value.rows.length>100)fail("Select catalog rows to import.");
+      for(const row of value.rows){
+        if(!row||typeof row!=="object")fail("Invalid catalog item.");
+        const catalogId=text(row.catalogId,"Catalog ID",80,true);
+        if(data.inventory.some(x=>x.kind==="retail"&&x.catalogId===catalogId))fail("Catalog item already imported. Adjust its counts instead.",409);
+        addInventory(row,"retail",catalogId);
+      }
+      break;
+    }
+    case "inventory.update": {
+      const item=record(data.inventory,value.id,"Inventory item");
+      const cost=value.cost===""||value.cost==null?null:cents(value.cost,"Purchase cost per roll");
+      const threshold=number(value.threshold,"Low-stock threshold",0,item.kind==="production"?item.weightGrams:10000,true);
+      Object.assign(item,{costCents:cost,threshold,label:text(value.label,"Spool label",80),updatedAt:now});break;
+    }
+    case "inventory.adjust": {
+      const item=record(data.inventory,value.id,"Inventory item");
+      const target=number(value.balance,"Verified balance",0,item.kind==="production"?item.weightGrams:10000,true);
+      const reason=text(value.reason,"Adjustment reason",250,true),delta=target-stockAmount(item);
+      if(!delta)fail("Stock is unchanged.");
+      if(item.kind==="production")item.remainingGrams=target;else item.rolls=target;
+      item.updatedAt=now;move(item,"adjustment",delta,reason);break;
+    }
+    case "inventory.usage": {
+      const item=record(data.inventory,value.id,"Production spool");
+      if(item.kind!=="production")fail("Only production spools can record usage.");
+      const grams=number(value.grams,"Grams consumed",1,item.remainingGrams,true);
+      const order=value.orderId?record(data.orders,value.orderId,"Order"):null;
+      if(order?.stage==="Cancelled")fail("Cannot link usage to a cancelled order.");
+      const reason=text(value.reason,"Usage reference",250,true);
+      item.remainingGrams-=grams;item.updatedAt=now;
+      move(item,"usage",-grams,reason,{orderId:order?.id??null,costCents:item.costCents==null?null:Math.round(item.costCents*grams/item.weightGrams)});break;
+    }
+    case "inventory.voidUsage": {
+      const usage=record(data.movements,value.id,"Stock movement");
+      if(usage.type!=="usage"||usage.voidedAt)fail("Only an uncorrected usage entry can be voided.",409);
+      const spool=record(data.inventory,usage.itemId,"Production spool");
+      const restored=-usage.delta;
+      if(spool.remainingGrams+restored>spool.weightGrams)fail("Correction would exceed full spool weight; verify stock first.");
+      const reason=text(value.reason,"Correction reason",250,true);
+      spool.remainingGrams+=restored;spool.updatedAt=now;
+      usage.voidedAt=now;usage.voidReason=reason;
+      move(spool,"usage correction",restored,reason,{relatedId:usage.id,orderId:usage.orderId,costCents:usage.costCents==null?null:-usage.costCents});break;
+    }
+    case "inventory.transfer": {
+      const item=record(data.inventory,value.id,"Retail inventory");
+      if(item.kind!=="retail"||item.rolls<1)fail("No retail roll available to transfer.");
+      cap(data.inventory);
+      const threshold=number(value.threshold,"Production low threshold",0,item.weightGrams,true);
+      const spool={...item,id:id(),kind:"production",label:text(value.label,"Spool label",80),remainingGrams:item.weightGrams,threshold,sourceRetailId:item.id,createdAt:now,updatedAt:now};
+      delete spool.rolls;delete spool.catalogId;
+      item.rolls--;item.updatedAt=now;data.inventory.unshift(spool);
+      move(item,"transfer",-1,"Transfer to production",{relatedId:spool.id});
+      move(spool,"transfer",spool.weightGrams,"Transfer from retail",{relatedId:item.id});break;
     }
     default: fail("Unknown action.");
   }

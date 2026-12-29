@@ -31,3 +31,7 @@ Every mutation checks authentication, same origin, input validation and revision
 ## Verification
 
 Automated domain tests cover calculation, account/environment scoping, customer/quote/order workflow, duplicate conversion, payment history and invalid inputs; existing printer stats tests remain in place. Local build uses placeholder development Clerk configuration and does not test authenticated remote Redis. Deployment, authenticated preview persistence, and cross-device verification must be tested independently before business use.
+
+## Owner preview verification — December 29, 2026
+
+Jared reported successful creation and saving of a test customer, direct order, quote, quote-to-order conversion, payment update, change to Printing, and persistence after page refresh. Cross-device and security checks remain open. No production merge or data migration.

@@ -54,3 +54,59 @@ test("invalid pricing, dates, customer references and payment methods are reject
   s=apply(s,"customer.archive",{id:s.customers[0].id});
   assert.throws(()=>apply(s,"quote.create",{...base,customerId:s.customers[0].id,item:"Part"}));
 });
+
+const prod={kind:"production",brand:"ZYLtech",material:"PLA",color:"Blue",label:"P1S",weightGrams:1000,remainingGrams:850,cost:20,threshold:200};
+const retail={kind:"retail",brand:"ZYLtech",material:"PLA",color:"Blue",weightGrams:1000,rolls:2,cost:20,threshold:1};
+test("old workspaces upgrade without changing customer or order records",()=>{
+  const old={revision:4,customers:[{id:"prior",name:"Test"}],quotes:[],orders:[{id:"order"}]};
+  const s=apply(old,"inventory.create",prod);
+  assert.deepEqual(s.customers,old.customers);assert.deepEqual(s.orders,old.orders);assert.equal(s.revision,5);
+  assert.equal(s.inventory[0].remainingGrams,850);assert.equal(s.movements[0].delta,850);
+  assert.equal(old.inventory,undefined);
+});
+test("transfer creates one full production spool and deducts retail atomically",()=>{
+  let s=apply(emptyWorkspace(),"inventory.create",retail);
+  const id=s.inventory[0].id;
+  s=apply(s,"inventory.transfer",{id,label:"Rack 1",threshold:100});
+  assert.equal(s.inventory.find(i=>i.id===id).rolls,1);
+  assert.equal(s.inventory[0].remainingGrams,1000);assert.equal(s.inventory[0].costCents,2000);
+  assert.equal(s.movements[0].delta,1000);assert.equal(s.movements[1].delta,-1);
+  s=apply(s,"inventory.transfer",{id,label:"Rack 2",threshold:100});
+  assert.throws(()=>apply(s,"inventory.transfer",{id,threshold:100}),/No retail roll/);
+});
+test("usage deducts actual grams with order linkage and cost; invalid deductions rejected",()=>{
+  let s=apply(emptyWorkspace(),"customer.create",{name:"Test"});
+  s=apply(s,"order.create",{customerId:s.customers[0].id,item:"Adapter",quantity:2,total:20,dueDate:"2027-01-03",priority:"Standard"});
+  s=apply(s,"inventory.create",prod);
+  const id=s.inventory[0].id,orderId=s.orders[0].id;
+  s=apply(s,"inventory.usage",{id,orderId,grams:700,reason:"Plate 1"});
+  assert.equal(s.inventory[0].remainingGrams,150);assert.equal(s.movements[0].orderId,orderId);assert.equal(s.movements[0].costCents,1400);
+  assert.throws(()=>apply(s,"inventory.usage",{id,orderId,grams:151,reason:"Plate 2"}));
+  assert.throws(()=>apply(s,"inventory.usage",{id,orderId:"not-real",grams:10,reason:"Plate 2"}));
+  s=apply(s,"inventory.adjust",{id,balance:160,reason:"Scale verification"});
+  assert.equal(s.inventory[0].remainingGrams,160);assert.equal(s.movements[0].delta,10);
+});
+test("catalog import preserves unknown actual cost, rejects duplicate import and is atomic",()=>{
+  const row={...retail,catalogId:"23",cost:""};
+  let s=apply(emptyWorkspace(),"inventory.import",{rows:[row]});
+  assert.equal(s.inventory[0].costCents,null);
+  assert.throws(()=>apply(s,"inventory.import",{rows:[{...row,catalogId:"24"},row]}),/already imported/);
+  assert.equal(s.inventory.length,1);
+});
+test("inventory quote uses server-side purchase cost, snapshots price, does not deduct stock",()=>{
+  let s=apply(emptyWorkspace(),"customer.create",{name:"Test"});
+  s=apply(s,"inventory.create",{...prod,weightGrams:500,remainingGrams:400,cost:10});
+  const id=s.inventory[0].id;
+  s=apply(s,"quote.create",{...base,inventoryId:id,costPerKg:999,customerId:s.customers[0].id,item:"Part"});
+  assert.equal(s.quotes[0].costPerKg,2000);assert.equal(s.quotes[0].totalCents,2000);assert.equal(s.inventory[0].remainingGrams,400);
+  s=apply(s,"inventory.update",{id,cost:15,threshold:100,label:"New label"});assert.equal(s.quotes[0].costPerKg,2000);
+});
+test("void usage restores grams once and preserves movement history",()=>{
+  let s=apply(emptyWorkspace(),"inventory.create",prod);const id=s.inventory[0].id;
+  s=apply(s,"inventory.usage",{id,grams:200,reason:"Wrong spool"});
+  const movement=s.movements[0].id;
+  s=apply(s,"inventory.voidUsage",{id:movement,reason:"Recorded on wrong spool"});
+  assert.equal(s.inventory[0].remainingGrams,850);assert.equal(s.movements[0].delta,200);
+  assert.ok(s.movements.find(m=>m.id===movement).voidedAt);
+  assert.throws(()=>apply(s,"inventory.voidUsage",{id:movement,reason:"Duplicate correction"}));
+});

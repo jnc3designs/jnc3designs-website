@@ -1190,3 +1190,20 @@ Status: Development implementation; authenticated preview storage verification p
 - Preview records are not automatically migrated to production. No live printer commands, Square charges, storefront edits or production merge.
 
 See [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md) for setup and pilot verification.
+
+
+---
+
+# Forge #127 — Smart Filament Inventory
+
+Status: Development implementation; authenticated inventory pilot pending.
+
+Forge #126 owner preview verification: saved customer, order and quote; refresh persistence; quote conversion, payment and Printing stage update all confirmed by Jared.
+
+- Separate production spools (net grams) and retail lots (full rolls).
+- Review/import existing Supply catalog; actual costs optional and never inferred from retail price.
+- Atomic transfers, adjustments, ordered usage and usage reversal history.
+- Saved material cost option for quotes and real inventory metrics on overview.
+- Existing saved records transparently upgraded within the same workspace key and revision system. No public catalog changes or production merge. No automatic printer deductions or live telemetry changes.
+
+See [Forge #127](FORGE-127-INVENTORY.md).

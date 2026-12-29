@@ -1,6 +1,6 @@
 import "server-only";
 import { Redis } from "@upstash/redis";
-import { BusinessError, emptyWorkspace } from "./model";
+import { BusinessError, emptyWorkspace, normalizeWorkspace } from "./model";
 
 // Workspace keys are scoped to authenticated Clerk users and deployment environments.
 // Preview data must never be read from or written to the production keyspace.
@@ -13,7 +13,8 @@ export async function readWorkspace(key, redis=client()) {
   const data=await redis.get(key);
   if (data===null) return emptyWorkspace();
   if (!data || !Number.isSafeInteger(data.revision) || !Array.isArray(data.customers) || !Array.isArray(data.quotes) || !Array.isArray(data.orders)) throw new Error("Invalid business storage format");
-  return data;
+  if ((data.inventory!=null&&!Array.isArray(data.inventory))||(data.movements!=null&&!Array.isArray(data.movements))) throw new Error("Invalid inventory storage format");
+  return normalizeWorkspace(data);
 }
 // Compare-and-set protects against lost edits across devices and duplicate quote conversions.
 const CAS = `

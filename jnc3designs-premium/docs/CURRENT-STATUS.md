@@ -1,8 +1,8 @@
 # JNC OS — Current Status
 
-## Development branch checkpoint — Forge #126
+## Development branch checkpoint — Forge #127
 
-Branch: `forge-125-command-center`. Forge #126 implements the first persistent business workflow: customers, quotes, orders, received payments and a manual production queue. The new interface and business API are for preview pilot verification, not production deployment. Production remains at verified Forge #124. See [Forge #126 setup and pilot checklist](FORGE-126-BUSINESS-WORKSPACE.md) and [Forge #125 scope](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open pending live Bridge verification and measured function usage. Do not restart Bridge publishing until verified.
+Branch: `forge-125-command-center`. Forge #126 customer, order, quote, payment and Printing stage workflow plus persistence after refreshing were verified by Jared in the authenticated preview. Forge #127 adds persistent individual production spools, private retail stock lots, catalog import with reviewed counts, retail-to-production transfers, explicit order-linked material consumption, correction history and quote pricing from saved purchase costs. Deployment and owner inventory pilot checks pending. Production remains at verified Forge #124. Read [Forge #127 pilot checklist](FORGE-127-INVENTORY.md), [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md) and [Forge #125](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open pending live Bridge verification and measured function usage. Do not restart Bridge publishing until verified.
 
 ---
 
