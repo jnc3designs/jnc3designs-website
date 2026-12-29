@@ -1,3 +1,4 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -18,6 +19,19 @@ const nextConfig = {
         "*.app.github.dev",
       ],
     },
+  },
+
+  // Forge #124 — Temporarily suspend public JNC3 Supply.
+  // Storefront code and inventory data remain intact.
+  // Remove this redirect when JNC3 Supply reopens.
+  async redirects() {
+    return [
+      {
+        source: "/supply/:path*",
+        destination: "/",
+        permanent: false,
+      },
+    ];
   },
 };
 

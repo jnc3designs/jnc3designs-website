@@ -814,3 +814,286 @@ This will begin transforming JNC OS from a monitoring and decision-support platf
 # Forge Principle
 
 BUILD ONCE. IMPROVE FOREVER.
+
+
+---
+
+# Forge #121 — Production Queue Foundation
+
+## Status
+
+✅ Complete
+
+## Type
+
+🧠 Intelligence Forge
+
+## Objective
+
+Establish the foundation for organizing active orders into a prioritized production queue.
+
+## Primary Module
+
+- `lib/productionQueue.js`
+
+## Completed
+
+- Established shared production queue logic.
+- Prioritized rush orders.
+- Incorporated order due dates.
+- Assigned production queue positions.
+- Preserved existing order and fleet intelligence.
+
+## Verified
+
+- Production build completed successfully.
+
+## Git Checkpoint
+
+`6d728e4` — Add production queue foundation
+
+## Result
+
+JNC OS now has a foundational production queue engine that can support future printer assignment and scheduling intelligence.
+
+---
+
+# Forge #122 — Printer Capability Engine
+
+## Status
+
+✅ Complete
+
+## Type
+
+🧠 Intelligence Forge
+
+## Objective
+
+Establish reusable printer capability intelligence for future production assignments.
+
+## Files
+
+- `data/printers.js`
+- `data/printerProfiles.js`
+- `data/productionMaterials.js`
+- `lib/printerCapabilities.js`
+
+## Completed
+
+- Established shared printer capability profiles.
+- Defined supported production materials.
+- Established nozzle compatibility checks.
+- Added reusable printer and material compatibility functions.
+- Preserved the existing public storefront material data.
+- Preserved existing printer registry information.
+
+## Verified
+
+- Production build completed successfully.
+- Supported material compatibility tested.
+- Unsupported nozzle requirements tested.
+- Unknown material rejection tested.
+
+## Git Checkpoint
+
+`e906005` — Add printer capability engine
+
+## Result
+
+JNC OS now has foundational capability logic for matching production requirements against registered printers.
+
+Physical printer specifications and material profiles remain subject to further validation.
+
+Automated printer assignment is not yet implemented.
+
+---
+
+# Forge #123 — Telemetry and Vercel Usage Optimization
+
+## Status
+
+⏸️ On Hold — Partially Implemented
+
+## Type
+
+⚙️ Infrastructure Optimization Forge
+
+## Objective
+
+Reduce unnecessary cloud requests and Vercel function invocations while preserving live fleet intelligence.
+
+## Reason
+
+High-frequency telemetry publishing and independent dashboard polling contributed to elevated Vercel function usage.
+
+## JNC Bridge Changes
+
+Implemented in the separate `jnc-printer-bridge` repository.
+
+- Removed independent cloud publishing from printer connectors.
+- Centralized fleet publishing.
+- Established a 15-second initial publishing delay.
+- Established a 60-second publishing interval.
+- Added protection against overlapping cloud publishing requests.
+- Preserved local MQTT telemetry collection.
+- Preserved persistent fleet state.
+
+## Bridge Git Checkpoint
+
+`fe88061` — Centralize printer fleet cloud publishing
+
+## Verified
+
+- JavaScript syntax checks passed.
+- Successful cloud publishing observed.
+- Bridge changes committed locally.
+
+## Remaining Work
+
+- Consolidate website telemetry polling.
+- Reduce duplicate API requests.
+- Evaluate polling behavior when dashboard tabs are inactive.
+- Align connection health thresholds with the new publishing interval.
+- Verify Vercel function usage after optimization.
+- Verify end-to-end fleet telemetry.
+- Confirm Bridge remote repository synchronization.
+
+## Operational Status
+
+JNC Bridge was stopped following local verification.
+
+Do not resume continuous publishing until the remaining optimization work has been reviewed.
+
+## Next Action
+
+Resume Forge #123 after Forge #124 deployment verification.
+
+---
+
+# Forge #124 — Website Refocus / Storefront Simplification
+
+## Date
+
+December 28, 2026
+
+## Status
+
+🟡 Locally Verified — Deployment Pending
+
+## Type
+
+🌐 Business Strategy and Website Forge
+
+## Objective
+
+Refocus the public JNC3Designs website on custom 3D printing, industrial solutions, corporate orders, and customer projects.
+
+Temporarily suspend public filament ordering due to limited recent filament sales.
+
+## Business Decision
+
+JNC3 Supply is temporarily suspended as a public storefront.
+
+This is not a permanent removal of the supply business or its infrastructure.
+
+## Files Modified
+
+- `app/page.js`
+- `components/HeroSection.jsx`
+- `next.config.js`
+
+## Completed
+
+- Removed the public Browse Supply button.
+- Removed homepage filament sales promotions.
+- Removed public filament ordering links.
+- Removed the homepage ZYLtech reseller promotion.
+- Refocused the homepage on custom 3D printing.
+- Added emphasis on functional parts and industrial solutions.
+- Preserved corporate and bulk order services.
+- Preserved customer projects and gallery.
+- Preserved custom quote functionality.
+- Preserved the Overture affiliate link.
+- Implemented temporary storefront redirects.
+
+## Storefront Suspension Architecture
+
+All public routes matching `/supply/:path*` redirect to the homepage using HTTP 307.
+
+The temporary redirect is implemented in `next.config.js`.
+
+## Preserved Infrastructure
+
+- Public storefront source code
+- Product catalog data
+- Material data
+- Product components
+- Reservation pages
+- Internal inventory infrastructure
+- Mission Control
+- Administrative routes
+- Clerk authentication architecture
+- JNC Bridge API
+
+## Security Maintenance
+
+Resolved reported dependency vulnerabilities before implementing the website refocus.
+
+- Updated dependency lockfile.
+- Next.js updated from 16.3.0 to 16.5.3.
+- npm audit reported zero vulnerabilities at verification.
+
+Security Git checkpoint:
+
+`24dac01` — Resolve dependency security vulnerabilities
+
+## Development Environment Recovery
+
+- Recreated GitHub Codespace.
+- Reconnected the existing Vercel project.
+- Restored local environment configuration.
+- Restored Clerk Development credentials.
+- Confirmed correct Redis environment variable names.
+- Verified local environment file exclusion from Git.
+- Resolved local public-page HTTP 500 errors.
+
+No production authentication configuration changes were required.
+
+## Verification
+
+- Production build passed.
+- All 17 static pages generated.
+- Four public page runtime tests passed.
+- Five storefront redirect tests passed.
+- Unauthenticated admin protection test passed.
+- All 20 desktop and mobile visual inspection checks passed.
+
+Total runtime verification: 10/10.
+
+Total visual verification: 20/20.
+
+## Known Limitations
+
+- Live production deployment verification remains pending.
+- Authenticated Mission Control access was not retested.
+- Actual Redis connectivity was not independently verified.
+- Vercel Redis environment warnings require separate review.
+- External Formspree functionality remains active intentionally.
+- Custom quote submission was not tested end to end.
+
+## Result
+
+The locally verified public website is focused on custom manufacturing and printing services while preserving the existing supply infrastructure for future reactivation.
+
+## Next Action
+
+Complete documentation, commit changes, deploy, and verify the production website.
+
+Then resume Forge #123.
+
+---
+
+# Forge Principle
+
+BUILD ONCE. IMPROVE FOREVER.

@@ -22,6 +22,88 @@ It represents the most current operational state of the project.
 
 ---
 
+# Latest Development Handoff
+
+## Checkpoint
+
+December 28, 2026
+
+## Current Forge
+
+Forge #124 — Website Refocus / Storefront Simplification
+
+Locally verified. Production deployment pending.
+
+## Important Business Decision
+
+JNC3 Supply public filament ordering is temporarily suspended.
+
+All public storefront routes redirect to the homepage.
+
+Storefront source code, product data, material data,
+and internal inventory infrastructure are preserved.
+
+Do not delete the existing storefront infrastructure.
+
+See `STOREFRONT.md` for suspension and reactivation procedures.
+
+## Development Progress
+
+- Forge #120: Live Fleet Intelligence — Complete
+- Forge #121: Production Queue Foundation — Complete
+- Forge #122: Printer Capability Engine — Complete
+- Forge #123: Telemetry Optimization — Partially Implemented
+- Forge #124: Website Refocus — Locally Verified
+
+## Immediate Next Steps
+
+1. Complete Forge #124 deployment and production verification.
+2. Resume Forge #123 telemetry optimization.
+3. Verify Vercel function usage reduction.
+4. Resume Production Queue Intelligence development.
+
+## Important Infrastructure Note
+
+JNC Bridge was stopped after verification of its centralized
+60-second fleet publishing implementation.
+
+Do not restart continuous publishing until the remaining
+website telemetry optimization has been reviewed.
+
+## Repository Locations
+
+Website and JNC OS:
+
+`/workspaces/jnc3designs-website/jnc3designs-premium`
+
+Environment: GitHub Codespaces
+
+JNC Bridge:
+
+`~/jnc-printer-bridge`
+
+Environment: Local Mac Terminal
+
+## Codespace Recovery
+
+When creating a new Codespace:
+
+1. Confirm repository location and Git status.
+2. Install dependencies using `npm ci`.
+3. Link the existing Vercel project when necessary.
+4. Pull the appropriate Development environment variables.
+5. Restore matching Clerk Development credentials if missing.
+6. Verify that `.env.local` is ignored by Git.
+7. Run `npm run build`.
+8. Verify public routes and admin authentication protection.
+
+Never commit or share secret credentials.
+
+Do not modify production credentials to resolve local
+development configuration problems.
+
+---
+
 # Current JNC OS Version
 
 v0.32
@@ -32,7 +114,7 @@ Live Fleet Intelligence
 
 ## Next Major Direction
 
-Production Queue Intelligence
+Complete Telemetry Optimization (Forge #123), then continue Production Queue Intelligence.
 
 ---
 

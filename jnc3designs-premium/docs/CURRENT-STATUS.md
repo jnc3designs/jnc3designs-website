@@ -1,5 +1,162 @@
 # JNC OS — Current Status
 
+---
+
+# Latest Development Checkpoint
+
+## Date
+
+December 28, 2026
+
+## JNC OS Version
+
+v0.32
+
+## Latest Forge
+
+Forge #124 — Website Refocus / Storefront Simplification
+
+Status: Locally Verified — Deployment Pending
+
+This checkpoint takes precedence over older milestone
+descriptions and historical architecture snapshots below.
+
+## Public Website
+
+The public JNC3Designs website has been refocused on:
+
+- Custom 3D printing
+- Functional parts
+- Industrial solutions
+- Prototyping
+- Corporate and bulk orders
+- Business branding
+- Customer projects
+- Custom quote requests
+
+## JNC3 Supply
+
+Public storefront status: Temporarily Suspended
+
+- Public filament ordering removed from the homepage.
+- Public storefront navigation removed.
+- All `/supply/:path*` routes temporarily redirect to `/`.
+- HTTP 307 redirects preserve future reactivation flexibility.
+- Existing storefront source code remains intact.
+- Product catalog and material data remain intact.
+- Internal inventory infrastructure remains intact.
+- Overture affiliate functionality remains available.
+
+Storefront suspension is a reversible business decision,
+not a permanent architectural removal.
+
+## Production Intelligence
+
+### Forge #121 — Production Queue Foundation
+
+Status: Complete
+
+Primary module:
+
+`lib/productionQueue.js`
+
+Provides prioritized production queue logic based on
+active orders, rush status, and due dates.
+
+Git checkpoint: `6d728e4`
+
+### Forge #122 — Printer Capability Engine
+
+Status: Complete
+
+Primary module:
+
+`lib/printerCapabilities.js`
+
+Supporting data:
+
+- `data/printerProfiles.js`
+- `data/productionMaterials.js`
+- `data/printers.js`
+
+Provides foundational printer, material, and nozzle
+compatibility checks.
+
+Automated printer assignment remains a future objective.
+
+Git checkpoint: `e906005`
+
+## Telemetry Optimization
+
+### Forge #123
+
+Status: On Hold — Partially Implemented
+
+JNC Bridge cloud publishing has been centralized.
+
+Current Bridge publishing configuration:
+
+- Initial publishing delay: 15 seconds
+- Publishing interval: 60 seconds
+- Single fleet-level cloud publisher
+- Overlapping request protection
+
+Bridge Git checkpoint: `fe88061`
+
+JNC Bridge was stopped after local verification.
+
+Remaining website optimization:
+
+- Consolidate independent telemetry polling.
+- Reduce unnecessary Vercel function invocations.
+- Evaluate inactive-tab polling behavior.
+- Align telemetry health thresholds with publishing cadence.
+- Verify end-to-end fleet telemetry.
+- Verify actual Vercel usage reduction.
+
+Resume Forge #123 after Forge #124 deployment verification.
+
+## Development Environment
+
+- GitHub Codespace restored.
+- Existing Vercel project linked.
+- Local Clerk Development credentials restored.
+- Redis configuration variable names verified.
+- Local environment credentials excluded from Git.
+- Next.js 16.5.3 production build verified.
+- npm audit reported zero vulnerabilities.
+
+Dependency security checkpoint: `24dac01`
+
+## Forge #124 Verification
+
+- Production build passed.
+- Runtime tests: 10/10 passed.
+- Visual inspection: 20/20 passed.
+- Public website routes returned HTTP 200.
+- Suspended storefront routes returned HTTP 307.
+- Unauthenticated admin access redirected to Clerk sign-in.
+
+## Outstanding Verification
+
+- Production Vercel deployment.
+- Authenticated Mission Control access.
+- Independent Redis connectivity verification.
+- Vercel Redis environment warnings.
+- End-to-end custom quote submission.
+- Bridge remote repository synchronization.
+
+## Immediate Development Priority
+
+1. Complete Forge #124 documentation.
+2. Commit and deploy Forge #124.
+3. Verify production website behavior.
+4. Resume Forge #123 telemetry optimization.
+5. Continue Production Queue Intelligence.
+
+---
+
+
 ## Current Forge
 
 ### JNC OS Version
@@ -12,7 +169,7 @@ Live Fleet Intelligence
 
 ### Architecture Status
 
-Stable — Multi-Printer Live Infrastructure Active
+Stable Architecture — Live Publishing Temporarily Paused
 
 ---
 
@@ -285,9 +442,9 @@ Displays actual printer telemetry from JNC Bridge.
 
 ## Print Queue
 
-Planned
+Foundation Implemented — Forge #121
 
-Future production scheduling and queued-job management.
+Shared production queue logic is available. Production scheduling and queued-job management UI remain planned.
 
 ## Maintenance
 
@@ -321,10 +478,10 @@ Current JNC3Designs fleet architecture:
 
 | Printer | JNC OS Status |
 | --- | --- |
-| Bambu P1S | LIVE |
-| Bambu P2S | LIVE |
-| Bambu X1C | LIVE |
-| Bambu H2D | LIVE |
+| Bambu P1S | Registered — Live status unverified |
+| Bambu P2S | Registered — Live status unverified |
+| Bambu X1C | Registered — Live status unverified |
+| Bambu H2D | Registered — Live status unverified |
 
 The architecture is now operating as a multi-printer fleet rather than a single-printer proof of concept.
 

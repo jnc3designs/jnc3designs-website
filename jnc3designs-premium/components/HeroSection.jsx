@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import JNCButton from "./JNCButton";
 import Badge from "./Badge";
@@ -23,24 +24,28 @@ export default function HeroSection() {
       </h1>
 
       <p className="hero-copy">
-        Custom parts, branded keychains, tumbler toppers, bulk promotional
-        orders, and local filament supply for Midland, Odessa, and the Permian
-        Basin.
+        Custom 3D printing solutions, functional parts,
+        prototypes, personalized products, and bulk
+        corporate orders for Midland, Odessa, and the
+        Permian Basin.
       </p>
 
       <div className="hero-pills">
         <span>Custom Parts</span>
         <span>Bulk Orders</span>
         <span>Business Branding</span>
-        <span>Authorized ZYLtech Reseller</span>
+        <span>Industrial Solutions</span>
         <span>Local Pickup</span>
       </div>
 
       <div className="hero-buttons">
         <JNCButton href="#quote">Get a Quote</JNCButton>
-        <JNCButton href="/supply">Browse Supply</JNCButton>
-        <JNCButton href="/projects">Customer Projects</JNCButton>
-        <JNCButton href="tel:4328940429">Call Now</JNCButton>
+        <JNCButton href="/projects">
+          Customer Projects
+        </JNCButton>
+        <JNCButton href="tel:4328940429">
+          Call Now
+        </JNCButton>
       </div>
     </section>
   );
