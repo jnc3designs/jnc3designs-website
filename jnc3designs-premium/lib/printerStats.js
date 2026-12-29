@@ -1,4 +1,4 @@
-import { printers } from "../data/printers";
+import { printers } from "../data/printers.js";
 
 function normalizeText(value) {
   return String(value || "")
@@ -24,11 +24,16 @@ export function getPrinterHealth(
   const ageSeconds =
     (now - lastSeenTime) / 1000;
 
-  if (ageSeconds <= 30) {
+  // Bridge publishes once per 60 seconds; allow one read interval and network jitter.
+  if (ageSeconds < -30) {
+    return "offline";
+  }
+
+  if (ageSeconds <= 120) {
     return "live";
   }
 
-  if (ageSeconds <= 90) {
+  if (ageSeconds <= 240) {
     return "stale";
   }
 

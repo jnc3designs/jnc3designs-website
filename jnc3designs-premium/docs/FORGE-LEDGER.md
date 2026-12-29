@@ -1159,3 +1159,19 @@ Resume Forge #123 — Telemetry and Vercel Usage Optimization.
 JNC Bridge remains intentionally stopped.
 
 BUILD ONCE. IMPROVE FOREVER.
+
+
+---
+
+# Forge #125 — JNC3 Command Center
+
+Status: implemented on development branch, pending authenticated preview and production approval.
+
+- Responsive admin-only navigation and compact overview, original logo and existing authentication.
+- Reuses catalog and printer business engines; demo and static data explicitly labeled.
+- One shared fleet panel for overview and production, 60-second foreground polling with manual refresh and no overlapping requests.
+- Four registered printers and two unregistered positions; do not infer printer identities.
+- Existing public storefront redirects, admin URLs and Bridge API preserved.
+- See [Forge #125 scope and verification](FORGE-125-COMMAND-CENTER.md).
+
+Production remains at Forge #124.

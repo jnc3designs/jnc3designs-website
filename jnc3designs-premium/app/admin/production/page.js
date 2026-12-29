@@ -1,7 +1,7 @@
 import OperationsHeader from "../../../components/OperationsHeader";
 import JNCCard from "../../../components/JNCCard";
 import Badge from "../../../components/Badge";
-import LivePrinterStatus from "../../../components/LivePrinterStatus";
+import FleetPanel from "../../../components/command-center/FleetPanel";
 import ProductionQueue from "../../../components/ProductionQueue";
 
 export default function ProductionPage() {
@@ -24,10 +24,10 @@ export default function ProductionPage() {
         <h2>Print Farm Activity</h2>
 
         <p className="operations-muted">
-          Current printer information synchronized through JNC Bridge.
+          Read-only JNC Bridge telemetry. Last-known readings are distinguished from fresh data.
         </p>
 
-        <LivePrinterStatus />
+        <FleetPanel detailed />
       </section>
 
       <ProductionQueue />

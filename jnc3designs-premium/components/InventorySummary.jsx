@@ -24,13 +24,12 @@ export default function InventorySummary() {
     <section className="section">
       <div className="operations-section-heading">
         <div>
-          <Badge color="green">🧵 Live Catalog Data</Badge>
+          <Badge color="green">🧵 Catalog Snapshot</Badge>
 
           <h2>Inventory Overview</h2>
 
           <p>
-            Current stock information calculated directly from the JNC3 Supply
-            catalog.
+            Listed quantities from the JNC3 Supply catalog. Verify against physical stock.
           </p>
         </div>
       </div>
