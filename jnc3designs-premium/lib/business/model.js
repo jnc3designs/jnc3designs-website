@@ -1,13 +1,14 @@
+import {MAINTENANCE_TYPES, latestService} from "./maintenance.js";
 import {EVENT_TYPES,EVENT_STATUSES} from "./calendar.js";
-import {planningPrinters, isActiveJob, overlaps, activeOrder, centralInstant} from "./schedule.js";
+import {planningPrinters, isActiveJob, overlaps, activeOrder, centralInstant, localInput} from "./schedule.js";
 // The business engine is shared by the UI and server. All monetary records use integer US cents.
 export const STAGES = ["Awaiting payment", "Queued", "Printing", "Quality check", "Ready for pickup", "Completed", "Cancelled"];
 export const METHODS = ["Cash", "Cash App", "Venmo", "Zelle", "PayPal", "Square", "Other"];
 export const EXPENSE_KINDS = ["Inventory purchase", "Direct job cost", "Overhead"];
 export const EXPENSE_CATEGORIES = ["Filament / inventory", "Packaging", "Shipping", "Design / prototyping", "Equipment", "Maintenance", "Market fees", "Software", "Utilities", "Other"];
 export const MATERIALS = ["PLA", "PLA+", "PETG", "ASA", "ABS", "TPU", "Other"];
-export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [], expenses: [], retailSales: [], events: [] });
-export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? [], expenses: workspace.expenses ?? [], retailSales: workspace.retailSales ?? [], events: workspace.events ?? []}; }
+export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [], expenses: [], retailSales: [], events: [], maintenanceProfiles: [], maintenanceTasks: [], maintenanceServices: [] });
+export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? [], expenses: workspace.expenses ?? [], retailSales: workspace.retailSales ?? [], events: workspace.events ?? [], maintenanceProfiles: workspace.maintenanceProfiles ?? [], maintenanceTasks: workspace.maintenanceTasks ?? [], maintenanceServices: workspace.maintenanceServices ?? []}; }
 export const usd = cents => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 export class BusinessError extends Error { constructor(message, status=400) { super(message); this.status=status; } }
 const fail = (message, status) => { throw new BusinessError(message, status); };
@@ -176,6 +177,70 @@ export function applyBusinessAction(workspace, action, value, deps) {
       payment.voidedAt=now;payment.voidReason=reason;o.updatedAt=now;
       if(o.stage==="Queued" && balanceCents(o)>0)o.stage="Awaiting payment";
       break;
+    }
+    case "maintenance.profile": {
+      const printer=record(planningPrinters(data),value.printerId,"Planning printer");
+      const meterHours=value.meterHours===""||value.meterHours==null?null:Math.round(number(value.meterHours,"Manual meter hours",0,1000000)*100)/100;
+      const previous=data.maintenanceProfiles.find(p=>p.printerId===printer.id);
+      const maxLogged=Math.max(0,...data.maintenanceServices.filter(r=>r.printerId===printer.id&&!r.voidedAt).map(r=>r.meterHours??0));
+      if(meterHours!=null&&meterHours<maxLogged)fail("Meter cannot be below recorded service hours. Correct the service history first.");
+      const fields={printerId:printer.id,meterHours,notes:text(value.notes,"Printer notes",1500),updatedAt:now};
+      if(previous)Object.assign(previous,fields);else data.maintenanceProfiles.push(fields);break;
+    }
+    case "maintenance.task.create":
+    case "maintenance.task.update": {
+      const existing=action==="maintenance.task.update"?record(data.maintenanceTasks,value.id,"Maintenance task"):null;
+      if(existing?.archived)fail("Restore this task before editing it.");
+      if(!existing)cap(data.maintenanceTasks);
+      const printer=record(planningPrinters(data),existing?.printerId??value.printerId,"Planning printer");
+      const intervalDays=value.intervalDays===""||value.intervalDays==null?null:number(value.intervalDays,"Interval days",1,3650,true);
+      const intervalHours=value.intervalHours===""||value.intervalHours==null?null:Math.round(number(value.intervalHours,"Interval print hours",1,1000000)*100)/100;
+      if(intervalDays==null&&intervalHours==null)fail("Specify at least one interval.");
+      const firstDueDate=intervalDays==null?null:date(value.firstDueDate,"First due date");
+      if(firstDueDate&&(firstDueDate<"2000-01-01"||firstDueDate>"2100-12-31"))fail("First due date is outside the supported calendar range.");
+      const firstDueHours=intervalHours==null?null:Math.round(number(value.firstDueHours,"First due meter hours",0,1000000)*100)/100;
+      if(existing&&intervalHours!=null&&latestService(data,existing.id)?.meterHours===null)fail("Latest service lacks a meter reading. Create a new hourly task with its own baseline instead.");
+      const fields={printerId:printer.id,title:text(value.title,"Task title",150,true),type:choice(value.type,MAINTENANCE_TYPES,"Maintenance category"),intervalDays,intervalHours,firstDueDate,firstDueHours,notes:text(value.notes,"Task notes",1000),updatedAt:now};
+      if(existing)Object.assign(existing,fields);else data.maintenanceTasks.unshift({id:id(),...fields,createdAt:now,archived:false});break;
+    }
+    case "maintenance.task.archive":
+    case "maintenance.task.restore": {
+      const task=record(data.maintenanceTasks,value.id,"Maintenance task");
+      task.archived=action==="maintenance.task.archive";task.updatedAt=now;break;
+    }
+    case "maintenance.service": {
+      cap(data.maintenanceServices);
+      const task=record(data.maintenanceTasks,value.taskId,"Maintenance task");
+      if(task.archived)fail("Restore this task before logging a service.");
+      const printer=record(planningPrinters(data),task.printerId,"Planning printer");
+      const serviceDate=date(value.date,"Service date"),today=localInput(now).slice(0,10);
+      if(serviceDate>today||serviceDate<"2000-01-01")fail("Service date must be today or earlier.");
+      const last=latestService(data,task.id);
+      if(last&&serviceDate<last.date)fail("Service date cannot precede the latest service for this task.");
+      const meterHours=value.meterHours===""||value.meterHours==null?null:Math.round(number(value.meterHours,"Service meter hours",0,1000000)*100)/100;
+      if(task.intervalHours!=null&&meterHours==null)fail("Enter the actual meter reading for hourly maintenance.");
+      const profile=data.maintenanceProfiles.find(p=>p.printerId===printer.id);
+      if(meterHours!=null&&(profile?.meterHours==null||meterHours>profile.meterHours))fail("Record the current manual printer meter first; service hours cannot exceed it.");
+      if(last?.meterHours!=null&&meterHours!=null&&meterHours<last.meterHours)fail("Service meter cannot be below the previous service meter.");
+      const service={id:id(),taskId:task.id,printerId:printer.id,title:task.title,type:task.type,date:serviceDate,meterHours,parts:text(value.parts,"Parts / components",200),notes:text(value.notes,"Service notes",1500),expenseId:null,recordedAt:now};
+      const expenseMode=choice(value.expenseMode,["none","new","existing"],"Expense option");
+      if(expenseMode==="new"){
+        cap(data.expenses);const amountCents=cents(value.amount,"Expense paid");
+        if(amountCents<1)fail("Paid expense must be positive.");
+        const paidDate=date(value.paidDate,"Paid date");if(paidDate>today)fail("Paid date cannot be in the future.");
+        const expense={id:id(),kind:"Overhead",orderId:null,category:"Maintenance",description:(printer.name+" · "+task.title).slice(0,200),amountCents,date:paidDate,method:choice(value.method,METHODS,"Payment method"),reference:service.parts.slice(0,150),recordedAt:now,maintenanceServiceId:service.id};
+        data.expenses.unshift(expense);service.expenseId=expense.id;
+      }else if(expenseMode==="existing"){
+        const expense=record(data.expenses,value.expenseId,"Maintenance expense");
+        if(expense.voidedAt||expense.category!=="Maintenance"||expense.kind!=="Overhead"||data.maintenanceServices.some(s=>!s.voidedAt&&s.expenseId===expense.id))fail("Select an unlinked, active overhead maintenance expense.");
+        service.expenseId=expense.id;
+      }
+      data.maintenanceServices.unshift(service);break;
+    }
+    case "maintenance.service.void": {
+      const service=record(data.maintenanceServices,value.id,"Service record");
+      if(service.voidedAt)fail("Service record already voided.");
+      service.voidReason=text(value.reason,"Correction reason",250,true);service.voidedAt=now;break;
     }
     case "event.create":
     case "event.update": {

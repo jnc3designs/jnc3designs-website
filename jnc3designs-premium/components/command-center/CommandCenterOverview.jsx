@@ -1,3 +1,4 @@
+import { MaintenanceSnapshot } from "../business/MaintenanceWorkspace";
 import { CalendarSnapshot } from "../business/CalendarWorkspace";
 import { FinanceSnapshot } from "../business/FinanceWorkspace";
 import Link from "next/link";
@@ -12,6 +13,7 @@ export default function CommandCenterOverview() {
     <FleetPanel/>
     <SchedulingSnapshot/>
     <CalendarSnapshot/>
+    <MaintenanceSnapshot/>
     <FinanceSnapshot/>
     <div className="cc-bottom-grid"><BusinessSnapshot/><InventorySnapshot/></div>
   </main>;

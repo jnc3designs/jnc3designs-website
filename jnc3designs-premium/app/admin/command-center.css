@@ -114,3 +114,14 @@
 .cal-agenda-card{width:100%;margin-top:6px;display:grid;grid-template-columns:minmax(105px,170px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px}
 .cal-agenda-card strong{font-size:14px}.cal-agenda-card small{font-size:12px}.cal-agenda-time,.cal-agenda-status{font-size:12px;font-weight:600}.cal-notes{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){.cal-cell{min-height:52px;padding:3px}.cal-week .cal-cell{min-height:72px}.cal-cell-events{display:none}.cal-date{flex-direction:column;gap:2px;align-items:center;padding:4px 0}.cal-agenda-card{grid-template-columns:1fr;gap:4px}.cal-heading{align-items:flex-start}.cal-controls{flex-wrap:wrap}.cal-count{min-height:12px}}
+
+/* Maintenance profiles, persistent service tasks and status. */
+.maint-heading{margin:20px 0 10px}
+.maint-fleet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.maint-printer{cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:8px;min-width:0;color:inherit;font:inherit}
+.maint-printer.maint-selected{box-shadow:inset 0 0 0 2px #1765bb;background:#f3f8ff}
+.maint-printer-top{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.maint-meter{font-size:1.45rem;font-weight:700}.maint-printer small{color:#536780}
+.maint-badge{display:inline-block;padding:4px 8px;border-radius:6px;white-space:nowrap;font-size:12px;font-weight:650}
+.maint-danger{background:#fce8e8;color:#9b1c1c}.maint-warn{background:#fff3dc;color:#854509}.maint-good{background:#e5f5e9;color:#17643a}.maint-muted{background:#edf2f7;color:#45596d}
+@media(max-width:800px){.maint-fleet{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.maint-fleet{grid-template-columns:1fr}}

@@ -1,8 +1,8 @@
 # JNC OS — Current Status
 
-## Development branch checkpoint — Forge #131
+## Development branch checkpoint — Forge #132
 
-Branch: `forge-125-command-center`. Forge #130 owner verified expense persistence after refresh, retail lot creation, sale deduction and void restoration. Forge #131 adds a persistent business calendar with order deadlines, six-printer planned jobs and custom business events, month/week/day navigation, category filters, closed-event history and overview agenda. Authenticated calendar pilot pending. Forge #129 owner verified six live fleet reports; Bridge main at `3bdada4` includes centralized publisher `fe88061`; Vercel invocation measurements remain pending. Production remains at Forge #124. See [Forge #131](FORGE-131-CALENDAR.md), [Forge #130](FORGE-130-FINANCES.md), [Forge #129](FORGE-129-BRIDGE.md), [Forge #128](FORGE-128-SCHEDULING.md), [Forge #127](FORGE-127-INVENTORY.md), [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md), [Forge #125](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open.
+Branch: `forge-125-command-center`. Forge #131 owner verified all three calendar pilot tests (existing deadlines/jobs, saved event after refresh and view navigation, editing event). Forge #132 adds six persistent maintenance profiles, manual meters, preventive date/hour intervals, service history with part notes, linked/atomic paid expenses and date-based calendar integration. Authenticated maintenance pilot pending. Forge #130 owner verified expense persistence, retail stock sale and void; Forge #129 owner verified six live reports, Bridge main at `3bdada4` includes centralized publisher `fe88061`; invocation measurement remains pending. Production remains Forge #124. See [Forge #132](FORGE-132-MAINTENANCE.md), [Forge #131](FORGE-131-CALENDAR.md), [Forge #130](FORGE-130-FINANCES.md), [Forge #129](FORGE-129-BRIDGE.md), [Forge #128](FORGE-128-SCHEDULING.md), [Forge #127](FORGE-127-INVENTORY.md), [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md), [Forge #125](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open.
 
 ---
 

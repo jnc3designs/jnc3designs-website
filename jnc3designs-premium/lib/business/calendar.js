@@ -1,3 +1,4 @@
+import {maintenanceCalendar} from "./maintenance.js";
 import {localInput,nextDate,planningPrinters,dayWindow} from "./schedule.js";
 export const EVENT_TYPES=["Market","Pickup","Delivery","Maintenance","Business"];
 export const EVENT_STATUSES=["Planned","Completed","Cancelled"];
@@ -21,6 +22,7 @@ export function calendarEntries(data,{closed=false,types=CALENDAR_TYPES}={}){
   const entries=[
     ...data.orders.filter(o=>o.dueDate&&o.stage!=="Cancelled"&&(closed||o.stage!=="Completed")).map(o=>({key:"order:"+o.id,id:o.id,type:"Order deadline",title:o.item,detail:customers.get(o.customerId)||"Customer order",startDate:o.dueDate,endDate:o.dueDate,allDay:true,status:o.stage,priority:o.priority,source:"order"})),
     ...(data.jobs??[]).filter(j=>j.status!=="Cancelled"&&(closed||!["Completed","Failed"].includes(j.status))).map(j=>({key:"job:"+j.id,id:j.id,type:"Print job",title:j.title,detail:printers.find(p=>p.id===j.printerId)?.name||"Planning printer",startAt:j.startAt,endAt:j.endAt,allDay:false,status:j.status,priority:orders.get(j.orderId)?.priority||"Standard",source:"job"})),
+    ...maintenanceCalendar(data),
     ...(data.events??[]).filter(e=>closed||(!["Completed","Cancelled"].includes(e.status))).map(e=>({...e,key:"event:"+e.id,source:"event",detail:e.location||orders.get(e.orderId)?.item||""}))
   ];
   return entries.filter(e=>types.includes(e.type));

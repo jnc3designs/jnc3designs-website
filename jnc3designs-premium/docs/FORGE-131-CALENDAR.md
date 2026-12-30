@@ -22,3 +22,8 @@ Development branch: `forge-125-command-center` · December 30, 2026.
 ## Verification
 
 34 automated tests pass, including legacy workspace compatibility, event lifecycle, validation, Central Time overnight and DST handling, year navigation, source projection without duplicate entry or mutation. Local build uses placeholder Clerk credentials; authenticated calendar pilot pending. Production remains unchanged.
+
+
+## Owner verification update — December 30, 2026
+
+Jared completed the three requested pilot checks: existing records, a new market event persisted after refresh and calendar view navigation, and event edit/date changes. All worked properly. This confirms the reported user workflows, not every optional filter or mobile layout. Production merge remains pending.

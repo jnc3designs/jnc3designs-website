@@ -1270,3 +1270,19 @@ Forge #130 owner verified expense persistence, retail lot creation, sale deducti
 - No external calendar sync, automatic reminders, printer reservations, production merge or automatic order status changes.
 
 See [Forge #131](FORGE-131-CALENDAR.md).
+
+
+---
+
+# Forge #132 — Printer Maintenance Management
+
+Status: Development implementation; authenticated maintenance pilot pending.
+
+Forge #131 owner verified all three calendar tests (existing records, new event persistence and view navigation, edit date).
+
+- Six persistent slot-based profiles; manually recorded meters, owner-defined date/hour maintenance intervals and due states.
+- Service log with parts/notes, recurrence, archive/restore and correction history.
+- Date-based calendar projection, overview indicators and atomic optional paid expense creation or existing expense linkage.
+- No automatic meter inference, printer commands, manufacturer interval assumptions, duplicate calendar events, or production merge.
+
+See [Forge #132](FORGE-132-MAINTENANCE.md).
