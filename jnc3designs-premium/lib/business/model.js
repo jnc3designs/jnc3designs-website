@@ -1,9 +1,10 @@
+import {planningPrinters, isActiveJob, overlaps, activeOrder, centralInstant} from "./schedule.js";
 // The business engine is shared by the UI and server. All monetary records use integer US cents.
 export const STAGES = ["Awaiting payment", "Queued", "Printing", "Quality check", "Ready for pickup", "Completed", "Cancelled"];
 export const METHODS = ["Cash", "Cash App", "Venmo", "Zelle", "PayPal", "Square", "Other"];
 export const MATERIALS = ["PLA", "PLA+", "PETG", "ASA", "ABS", "TPU", "Other"];
-export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [] });
-export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? []}; }
+export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [] });
+export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? []}; }
 export const usd = cents => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 export class BusinessError extends Error { constructor(message, status=400) { super(message); this.status=status; } }
 const fail = (message, status) => { throw new BusinessError(message, status); };
@@ -101,6 +102,21 @@ export function applyBusinessAction(workspace, action, value, deps) {
     }else item.rolls=number(v.rolls,"Available rolls",0,10000,true);
     data.inventory.unshift(item);move(item,"opening",stockAmount(item),"Opening stock");return item;
   };
+  const jobFields=(value,existing=null)=>{
+    const order=record(data.orders,value.orderId,"Customer order");
+    if(!activeOrder(order))fail("Select an active production order.");
+    const printer=record(planningPrinters(data),value.printerId,"Planning printer");
+    if(!printer.confirmed)fail("Confirm this printer's planning name first.");
+    const startAt=centralInstant(value.startLocal);
+    if(!startAt)fail("Enter a valid Central Time start; repeated or missing daylight-saving hours are not supported.");
+    const durationMinutes=number(value.durationMinutes,"Estimated minutes",1,10080,true);
+    const endAt=new Date(Date.parse(startAt)+durationMinutes*60000).toISOString();
+    const fields={orderId:order.id,printerId:printer.id,title:text(value.title,"Job / plate name",150,true),startAt,endAt,durationMinutes,units:number(value.units,"Planned units",1,order.quantity,true),notes:text(value.notes,"Job notes",1000)};
+    if(existing?.status==="Printing"&&(existing.printerId!==fields.printerId||existing.orderId!==fields.orderId||existing.startAt!==startAt))fail("A printing job cannot change its printer, order or planned start. Adjust its estimate or finish it first.");
+    const conflict=data.jobs.find(j=>j.id!==existing?.id&&j.printerId===printer.id&&isActiveJob(j)&&overlaps(fields,j));
+    if(conflict)fail("Time conflicts with "+conflict.title+". Choose a different printer or start time.",409);
+    return fields;
+  };
   switch(action) {
     case "customer.create": {
       cap(data.customers);
@@ -138,6 +154,7 @@ export function applyBusinessAction(workspace, action, value, deps) {
     case "order.update": {
       const o=record(data.orders,value.id,"Order");
       const stage=choice(value.stage,STAGES,"Stage");
+      if (["Completed","Cancelled","Ready for pickup"].includes(stage)&&data.jobs.some(j=>j.orderId===o.id&&isActiveJob(j)))fail("Finish or cancel active print jobs before closing this order.",409);
       if (stage==="Cancelled" && paidCents(o)>0) fail("Cannot cancel an order with recorded payments. Resolve payment records first.");
       Object.assign(o,{stage,dueDate:date(value.dueDate,"Due date"),priority:choice(value.priority,["Standard","Rush"],"Priority"),notes:text(value.notes,"Notes",2000),updatedAt:now});break;
     }
@@ -215,6 +232,41 @@ export function applyBusinessAction(workspace, action, value, deps) {
       item.rolls--;item.updatedAt=now;data.inventory.unshift(spool);
       move(item,"transfer",-1,"Transfer to production",{relatedId:spool.id});
       move(spool,"transfer",spool.weightGrams,"Transfer from retail",{relatedId:item.id});break;
+    }
+    case "planner.rename": {
+      const slot=record(planningPrinters(data),value.id,"Planning printer");
+      const name=text(value.name,"Printer name",80,true);
+      if(planningPrinters(data).some(p=>p.id!==slot.id&&p.name.toLowerCase()===name.toLowerCase()))fail("Printer names must be distinct.");
+      const existing=data.planners.find(p=>p.id===slot.id);
+      const update={id:slot.id,name,confirmed:true};
+      if(existing)Object.assign(existing,update);else data.planners.push(update);
+      break;
+    }
+    case "job.create": {
+      cap(data.jobs);
+      data.jobs.unshift({id:id(),...jobFields(value),status:"Scheduled",createdAt:now,updatedAt:now,actualStartAt:null,actualEndAt:null});
+      break;
+    }
+    case "job.update": {
+      const j=record(data.jobs,value.id,"Print job");
+      if(!isActiveJob(j))fail("Closed jobs cannot be rescheduled.");
+      Object.assign(j,jobFields(value,j),{updatedAt:now});break;
+    }
+    case "job.status": {
+      const j=record(data.jobs,value.id,"Print job");
+      const target=choice(value.status,["Printing","Completed","Failed","Cancelled"],"Job status");
+      if(!isActiveJob(j))fail("This job is already closed.",409);
+      if(target==="Printing"){
+        if(j.status!=="Scheduled")fail("Job is already marked printing.");
+        const order=record(data.orders,j.orderId,"Order");
+        if(!activeOrder(order))fail("Order is no longer active.");
+        if(data.jobs.some(x=>x.id!==j.id&&x.printerId===j.printerId&&x.status==="Printing"))fail("Another job is marked printing on this printer. Finish it first.",409);
+        j.actualStartAt=now;
+      }else if(target==="Completed"||target==="Failed"){
+        if(j.status!=="Printing")fail("Mark the job printing before recording its outcome.");
+        j.actualEndAt=now;
+      }else if(j.status==="Printing")j.actualEndAt=now;
+      j.status=target;j.updatedAt=now;break;
     }
     default: fail("Unknown action.");
   }

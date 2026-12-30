@@ -1,3 +1,4 @@
+import Link from "next/link";
 import OperationsHeader from "../../../components/OperationsHeader";
 import Badge from "../../../components/Badge";
 import FleetPanel from "../../../components/command-center/FleetPanel";
@@ -10,14 +11,14 @@ export default function ProductionPage() {
         badge="🖨️ Operations Module"
         badgeColor="yellow"
         title="Production"
-        description="Monitor live printer activity, production jobs, maintenance, and print workflow."
+        description="Review printer readings and planned production."
         backHref="/admin"
         backLabel="Operations"
       />
 
       <section className="section">
         <Badge color="yellow">
-          🏗 Live Production Workspace
+          🏗 Printer telemetry
         </Badge>
 
         <h2>Print Farm Activity</h2>
@@ -29,6 +30,7 @@ export default function ProductionPage() {
         <FleetPanel detailed />
       </section>
 
+      <section className="cc-panel"><div className="cc-section-heading"><div><h2>Production scheduling</h2><p>Plan print jobs across six printers. Manual schedule separate from telemetry.</p></div><Link className="cc-button cc-primary" href="/admin/schedule">Open schedule</Link></div></section>
       <BusinessProductionQueue />
 
     </main>

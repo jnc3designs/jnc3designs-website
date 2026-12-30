@@ -1207,3 +1207,18 @@ Forge #126 owner preview verification: saved customer, order and quote; refresh 
 - Existing saved records transparently upgraded within the same workspace key and revision system. No public catalog changes or production merge. No automatic printer deductions or live telemetry changes.
 
 See [Forge #127](FORGE-127-INVENTORY.md).
+
+
+---
+
+# Forge #128 — Production Scheduling
+
+Status: Development implementation; owner preview pilot pending.
+
+- Persistent six-slot planning fleet; fifth X2D based on known equipment, sixth awaiting owner confirmation, with editable planning labels (not actual bridge registration).
+- Daily Central Time timeline, overnight intervals, duration and finish estimates, active order assignment and per-job status.
+- Validate overlaps on a printer, block simultaneous manual Printing states, flag deadlines/overdue estimates.
+- Multiple jobs can be assigned to one order; manually recorded outcomes remain independent from order stage and filament consumption.
+- Preserve previous workspace data and the public site. No printer controls, live Bridge changes, or production merge.
+
+See [Forge #128](FORGE-128-SCHEDULING.md).

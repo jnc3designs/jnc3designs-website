@@ -21,3 +21,7 @@ The private operational preview tracks each production spool in net grams and ea
 
 ## Limits and verification
 1,500 inventory records, 5,000 stock movements and 2 MB total serialized workspace cap; archive/rotation and broader database migration are future improvements. Manual measurement and event entry; no automatic printer telemetry consumption. Physical stock adjustments can reconcile stock, not retroactively rewrite historic usage; void an erroneous usage to correct the usage total. No auto tax computation or production migration. Automated tests and local build use placeholder Clerk configuration; actual preview acceptance remains with the owner.
+
+## Owner preview verification — December 29, 2026
+
+Jared provided screenshots confirming the test 850 g ZYLtech PLA Ceramic White spool, $20/kg rate, $17 remaining known cost, opening balance and no initial low-stock alert. He subsequently confirmed recording 700 g consumption and the expected updates. Retail transfer, catalog import, inventory pricing in a quote and additional access checks remain pending.
