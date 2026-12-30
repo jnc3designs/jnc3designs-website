@@ -1,3 +1,4 @@
+import {savedPriorities} from "./priorities.js";
 import {MAINTENANCE_TYPES, latestService} from "./maintenance.js";
 import {EVENT_TYPES,EVENT_STATUSES} from "./calendar.js";
 import {planningPrinters, isActiveJob, overlaps, activeOrder, centralInstant, localInput} from "./schedule.js";
@@ -7,8 +8,8 @@ export const METHODS = ["Cash", "Cash App", "Venmo", "Zelle", "PayPal", "Square"
 export const EXPENSE_KINDS = ["Inventory purchase", "Direct job cost", "Overhead"];
 export const EXPENSE_CATEGORIES = ["Filament / inventory", "Packaging", "Shipping", "Design / prototyping", "Equipment", "Maintenance", "Market fees", "Software", "Utilities", "Other"];
 export const MATERIALS = ["PLA", "PLA+", "PETG", "ASA", "ABS", "TPU", "Other"];
-export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [], expenses: [], retailSales: [], events: [], maintenanceProfiles: [], maintenanceTasks: [], maintenanceServices: [] });
-export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? [], expenses: workspace.expenses ?? [], retailSales: workspace.retailSales ?? [], events: workspace.events ?? [], maintenanceProfiles: workspace.maintenanceProfiles ?? [], maintenanceTasks: workspace.maintenanceTasks ?? [], maintenanceServices: workspace.maintenanceServices ?? []}; }
+export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [], expenses: [], retailSales: [], events: [], maintenanceProfiles: [], maintenanceTasks: [], maintenanceServices: [], priorityReviews: [] });
+export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? [], expenses: workspace.expenses ?? [], retailSales: workspace.retailSales ?? [], events: workspace.events ?? [], maintenanceProfiles: workspace.maintenanceProfiles ?? [], maintenanceTasks: workspace.maintenanceTasks ?? [], maintenanceServices: workspace.maintenanceServices ?? [], priorityReviews: workspace.priorityReviews ?? []}; }
 export const usd = cents => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 export class BusinessError extends Error { constructor(message, status=400) { super(message); this.status=status; } }
 const fail = (message, status) => { throw new BusinessError(message, status); };
@@ -176,6 +177,15 @@ export function applyBusinessAction(workspace, action, value, deps) {
       const reason=text(value.reason,"Correction reason",250,true);
       payment.voidedAt=now;payment.voidReason=reason;o.updatedAt=now;
       if(o.stage==="Queued" && balanceCents(o)>0)o.stage="Awaiting payment";
+      break;
+    }
+    case "priority.review": {
+      if(typeof value.reviewed!=="boolean")fail("Invalid review state.");
+      const alert=savedPriorities(data,Date.parse(now)).find(a=>a.id===value.id);
+      if(!alert||alert.signature!==value.signature)fail("This priority changed. Refresh before reviewing.",409);
+      const day=localInput(now).slice(0,10);
+      data.priorityReviews=data.priorityReviews.filter(r=>r.day===day&&r.id!==alert.id);
+      if(value.reviewed){cap(data.priorityReviews);data.priorityReviews.push({id:alert.id,signature:alert.signature,day,reviewedAt:now});}
       break;
     }
     case "maintenance.profile": {

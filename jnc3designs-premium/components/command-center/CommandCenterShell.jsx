@@ -10,6 +10,7 @@ import OwnerSignOut from "../OwnerSignOut";
 const navigation = [
   { group: "Workspace", items: [
     { label: "Overview", href: "/admin", symbol: "▦" },
+    { label: "Daily priorities", href: "/admin/priorities", symbol: "!" },
     { label: "Print farm & production", href: "/admin/production", symbol: "▣" },
     { label: "Production schedule", href: "/admin/schedule", symbol: "▥" },
     { label: "Business calendar", href: "/admin/calendar", symbol: "▦" },
@@ -41,7 +42,7 @@ export default function CommandCenterShell({ children }) {
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
-  const overview = ["/admin", "/admin/customers", "/admin/quotes", "/admin/orders", "/admin/inventory", "/admin/schedule", "/admin/finances", "/admin/calendar", "/admin/maintenance"].includes(pathname);
+  const overview = ["/admin", "/admin/customers", "/admin/quotes", "/admin/orders", "/admin/inventory", "/admin/schedule", "/admin/finances", "/admin/calendar", "/admin/maintenance", "/admin/priorities"].includes(pathname);
   const active = navigation.flatMap(({ items }) => items).find(({ href }) => href === pathname);
   return (
     <div className="cc-shell">
@@ -68,7 +69,7 @@ export default function CommandCenterShell({ children }) {
             </div>
           ))}
         </nav>
-        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #132</small></div></div>
+        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #133</small></div></div>
       </aside>
       {menuOpen && <button type="button" className="cc-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="cc-main">

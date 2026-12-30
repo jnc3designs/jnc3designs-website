@@ -19,6 +19,7 @@ export async function readWorkspace(key, redis=client()) {
   if ((data.expenses!=null&&!Array.isArray(data.expenses))||(data.retailSales!=null&&!Array.isArray(data.retailSales))) throw new Error("Invalid finance storage format");
   if(data.events!=null&&!Array.isArray(data.events))throw new Error("Invalid calendar storage format");
   for(const key of ["maintenanceProfiles","maintenanceTasks","maintenanceServices"])if(data[key]!=null&&!Array.isArray(data[key]))throw new Error("Invalid maintenance storage format");
+  if(data.priorityReviews!=null&&!Array.isArray(data.priorityReviews))throw new Error("Invalid priority review storage format");
   return normalizeWorkspace(data);
 }
 // Compare-and-set protects against lost edits across devices and duplicate quote conversions.

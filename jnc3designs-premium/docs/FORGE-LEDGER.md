@@ -1286,3 +1286,19 @@ Forge #131 owner verified all three calendar tests (existing records, new event 
 - No automatic meter inference, printer commands, manufacturer interval assumptions, duplicate calendar events, or production merge.
 
 See [Forge #132](FORGE-132-MAINTENANCE.md).
+
+
+---
+
+# Forge #133 — Smart Alerts & Daily Priorities
+
+Status: Development implementation; authenticated daily-priority pilot pending.
+
+Forge #132 owner verified the three requested maintenance tests.
+
+- Daily priorities from actual saved orders, payments, jobs, inventory, maintenance, calendar and quotes with urgent/attention/planning severity.
+- Read-only fresh printer alerts, grouped unknown/stale or unconfigured states; overview reuses one fleet snapshot hook.
+- Source links, filters/search and persisted exact-condition, day-scoped review and undo. No source mutation or permanent dismissal.
+- No external notifications, live control, forecasts, payment handling or production merge.
+
+See [Forge #133](FORGE-133-PRIORITIES.md).

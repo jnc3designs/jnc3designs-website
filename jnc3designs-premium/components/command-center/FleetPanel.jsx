@@ -26,8 +26,9 @@ function MappingRow({slot,reported,save,busy}){
   const [name,setName]=useState(slot.bridgeName),duplicates=reported.filter(x=>nameKey(x.name)===nameKey(name)).length>1;
   return <form className="bridge-map-row" onSubmit={e=>{e.preventDefault();save(slot.id,name);}}><label className="biz-field"><span>{slot.name}</span><input value={name} onChange={e=>setName(e.target.value)} maxLength={120} placeholder="Exact reported printer name" list="bridge-reported-names" disabled={!slot.confirmed}/></label><button type="submit" className="cc-button" disabled={busy||!slot.confirmed||duplicates}>{name.trim()?"Save mapping":"Clear mapping"}</button>{!slot.confirmed&&<small>Confirm printer name in Production Schedule first.</small>}{duplicates&&<small className="sch-warning">Name is duplicated in the report.</small>}</form>;
 }
-export default function FleetPanel({detailed=false}){
-  const state=useBusiness(),t=useFleetTelemetry();
+export default function FleetPanel(props){const telemetry=useFleetTelemetry();return <FleetPanelWithTelemetry {...props} telemetry={telemetry}/>;}
+export function FleetPanelWithTelemetry({detailed=false,telemetry:t}){
+  const state=useBusiness();
   const [showMap,setShowMap]=useState(false),[message,setMessage]=useState("");
   const available=t.status==="loaded"||t.status==="empty";
   const {fleet,unmapped,fresh,printing,ready,mapped,cloudHealth}=mappedFleet(state.data,t.snapshot,t.now,available);

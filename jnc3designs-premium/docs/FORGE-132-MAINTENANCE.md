@@ -22,3 +22,8 @@ Development branch: `forge-125-command-center` · December 30, 2026.
 ## Verification
 
 40 automated tests pass, covering six profiles, legacy workspace defaults, unknown meter, dates/hours, recurring service thresholds, calendar projection, atomic expense linkage, correction/archival, invalid service entries, date-only service and history. Authenticated owner pilot pending. Production unchanged.
+
+
+## Owner verification update — December 30, 2026
+
+Jared reported all three requested tests worked without issues: manual test printer profile save/refresh, recurring date/hour task and calendar, and service completion with updated thresholds, calendar/history and maintenance expense. This confirms those reported workflows, not an independent live inspection or all optional corrections/mobile views. Production remains pending.
