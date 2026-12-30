@@ -1,3 +1,4 @@
+import {EVENT_TYPES,EVENT_STATUSES} from "./calendar.js";
 import {planningPrinters, isActiveJob, overlaps, activeOrder, centralInstant} from "./schedule.js";
 // The business engine is shared by the UI and server. All monetary records use integer US cents.
 export const STAGES = ["Awaiting payment", "Queued", "Printing", "Quality check", "Ready for pickup", "Completed", "Cancelled"];
@@ -5,8 +6,8 @@ export const METHODS = ["Cash", "Cash App", "Venmo", "Zelle", "PayPal", "Square"
 export const EXPENSE_KINDS = ["Inventory purchase", "Direct job cost", "Overhead"];
 export const EXPENSE_CATEGORIES = ["Filament / inventory", "Packaging", "Shipping", "Design / prototyping", "Equipment", "Maintenance", "Market fees", "Software", "Utilities", "Other"];
 export const MATERIALS = ["PLA", "PLA+", "PETG", "ASA", "ABS", "TPU", "Other"];
-export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [], expenses: [], retailSales: [] });
-export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? [], expenses: workspace.expenses ?? [], retailSales: workspace.retailSales ?? []}; }
+export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [], expenses: [], retailSales: [], events: [] });
+export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? [], expenses: workspace.expenses ?? [], retailSales: workspace.retailSales ?? [], events: workspace.events ?? []}; }
 export const usd = cents => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 export class BusinessError extends Error { constructor(message, status=400) { super(message); this.status=status; } }
 const fail = (message, status) => { throw new BusinessError(message, status); };
@@ -175,6 +176,36 @@ export function applyBusinessAction(workspace, action, value, deps) {
       payment.voidedAt=now;payment.voidReason=reason;o.updatedAt=now;
       if(o.stage==="Queued" && balanceCents(o)>0)o.stage="Awaiting payment";
       break;
+    }
+    case "event.create":
+    case "event.update": {
+      const existing=action==="event.update"?record(data.events,value.id,"Calendar event"):null;
+      if(existing?.status==="Cancelled")fail("Cancelled events cannot be edited.");
+      if(!existing)cap(data.events);
+      const type=choice(value.type,EVENT_TYPES,"Event type");
+      const title=text(value.title,"Event title",150,true);
+      const priority=choice(value.priority,["Standard","Rush"],"Priority");
+      if(typeof value.allDay!=="boolean")fail("Select all-day or timed event.");
+      const allDay=value.allDay;
+      const order=value.orderId?record(data.orders,value.orderId,"Order"):null;
+      if(order?.stage==="Cancelled"&&order.id!==existing?.orderId)fail("Select a non-cancelled order.");
+      let startDate=null,endDate=null,startAt=null,endAt=null;
+      if(allDay){
+        startDate=date(value.startDate,"Start date");endDate=date(value.endDate,"End date");
+        if(endDate<startDate||Date.parse(endDate)-Date.parse(startDate)>365*86400000)fail("Choose an end date on or after start, within 366 days.");
+      }else{
+        startAt=centralInstant(value.startLocal);endAt=centralInstant(value.endLocal);
+        if(!startAt||!endAt||endAt<=startAt||Date.parse(endAt)-Date.parse(startAt)>366*86400000)fail("Choose valid Central Time start and end within 366 days; end must follow start. Ambiguous DST times are not supported.");
+      }
+      const fields={type,title,priority,allDay,startDate,endDate,startAt,endAt,orderId:order?.id??null,location:text(value.location,"Location",200),notes:text(value.notes,"Event notes",1000),updatedAt:now};
+      if(existing)Object.assign(existing,fields);else data.events.unshift({id:id(),...fields,status:"Planned",createdAt:now});break;
+    }
+    case "event.status": {
+      const event=record(data.events,value.id,"Calendar event");
+      const status=choice(value.status,EVENT_STATUSES,"Event status");
+      if(event.status==="Cancelled")fail("Cancelled events cannot be changed.");
+      if(event.status===status)fail("Event status is unchanged.");
+      event.status=status;event.updatedAt=now;break;
     }
     case "expense.create": {
       cap(data.expenses);

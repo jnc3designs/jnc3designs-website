@@ -1,8 +1,8 @@
 # JNC OS — Current Status
 
-## Development branch checkpoint — Forge #130
+## Development branch checkpoint — Forge #131
 
-Branch: `forge-125-command-center`. Forge #129 owner confirmed fresh telemetry and exact mapping for all six printers (P1S, X1C, P2S, H2D, X2D, P2S-2), after enabling Preview owner authorization. Bridge main synchronized at `3bdada4` including `fe88061`; measured invocation usage and stale/watch pilot remain pending. Forge #130 adds saved finance records, monthly cash receipts vs expenses, manual retail sales with private stock deduction/reversal, known material costs, per-order contribution and CSV export. Authenticated finance pilot pending. Production remains at Forge #124. See [Forge #130](FORGE-130-FINANCES.md), [Forge #129](FORGE-129-BRIDGE.md), [Forge #128](FORGE-128-SCHEDULING.md), [Forge #127](FORGE-127-INVENTORY.md), [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md), [Forge #125](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open.
+Branch: `forge-125-command-center`. Forge #130 owner verified expense persistence after refresh, retail lot creation, sale deduction and void restoration. Forge #131 adds a persistent business calendar with order deadlines, six-printer planned jobs and custom business events, month/week/day navigation, category filters, closed-event history and overview agenda. Authenticated calendar pilot pending. Forge #129 owner verified six live fleet reports; Bridge main at `3bdada4` includes centralized publisher `fe88061`; Vercel invocation measurements remain pending. Production remains at Forge #124. See [Forge #131](FORGE-131-CALENDAR.md), [Forge #130](FORGE-130-FINANCES.md), [Forge #129](FORGE-129-BRIDGE.md), [Forge #128](FORGE-128-SCHEDULING.md), [Forge #127](FORGE-127-INVENTORY.md), [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md), [Forge #125](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open.
 
 ---
 

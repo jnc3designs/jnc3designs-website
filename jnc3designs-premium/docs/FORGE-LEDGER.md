@@ -1254,3 +1254,19 @@ Forge #129 owner verified six live read-only fleet reports in Preview; Bridge so
 - No bank, payment processor, automated tax, printer control, production merge or public catalog changes.
 
 See [Forge #130](FORGE-130-FINANCES.md).
+
+
+---
+
+# Forge #131 — Business Calendar
+
+Status: Development implementation; authenticated calendar pilot pending.
+
+Forge #130 owner verified expense persistence, retail lot creation, sale deduction and void restoration.
+
+- Month, week and day calendar; source-derived customer deadlines and print jobs, color-coded category and priority filters.
+- Persistent manual markets, pickups, deliveries, maintenance and business events with Central Time, optional order linking, editing, completion/reopen and cancellation history.
+- Today's agenda on overview, overdue order notice, responsive selected-day agenda.
+- No external calendar sync, automatic reminders, printer reservations, production merge or automatic order status changes.
+
+See [Forge #131](FORGE-131-CALENDAR.md).

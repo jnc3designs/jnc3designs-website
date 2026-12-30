@@ -85,3 +85,32 @@
 .finance-lines>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e3e9f1}
 .finance-filter{margin:12px 0}
 .finance-filter .biz-search{max-width:340px}
+
+/* Business calendar: compact seven-column view and a full selected-day agenda. */
+.cal-toolbar,.cal-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.cal-toolbar{justify-content:space-between}.cal-filters{gap:6px}
+.cal-filter{display:flex;align-items:center;gap:6px;font-size:13px;border-radius:6px;padding:5px 9px;border:1px solid var(--cal-accent);background:var(--cal-bg);color:var(--cal-ink)}
+.cal-filter input{accent-color:var(--cal-accent)}
+.cal-deadline{--cal-accent:#b45309;--cal-bg:#fff4dc;--cal-ink:#854509}
+.cal-print{--cal-accent:#2563eb;--cal-bg:#eaf1ff;--cal-ink:#174aab}
+.cal-market{--cal-accent:#7c3aed;--cal-bg:#f3edff;--cal-ink:#5b21b6}
+.cal-pickup{--cal-accent:#15803d;--cal-bg:#e9f8ee;--cal-ink:#166534}
+.cal-delivery{--cal-accent:#0e7490;--cal-bg:#e5f7fb;--cal-ink:#155e75}
+.cal-maintenance{--cal-accent:#a16207;--cal-bg:#fff9d9;--cal-ink:#854d0e}
+.cal-business{--cal-accent:#64748b;--cal-bg:#edf2f7;--cal-ink:#334155}
+.cal-grid{border:1px solid #dbe3ed;border-radius:10px;overflow:hidden}
+.cal-weekdays,.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-weekdays{background:#f3f6fb;text-align:center;font-weight:600;font-size:12px;padding:8px 0;color:#536780}
+.cal-cell{min-width:0;min-height:122px;border-top:1px solid #dbe3ed;border-right:1px solid #dbe3ed;padding:5px;background:white}
+.cal-cell:nth-child(7n){border-right:0}.cal-cell.cal-outside{background:#f7f9fc;color:#7b8b9d}.cal-cell.cal-selected{box-shadow:inset 0 0 0 2px #2563eb;background:#f3f8ff}
+.cal-date{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;border:0;cursor:pointer;color:inherit;font-weight:700;padding:2px 4px 5px;text-align:left;font-size:14px}
+.cal-today{background:#165eb8;color:white;border-radius:50%;display:inline-grid;place-items:center;width:25px;height:25px}
+.cal-count{font-weight:500;font-size:11px;color:#586d83}.cal-cell-events{display:grid;gap:3px}
+.cal-event{background:var(--cal-bg);color:var(--cal-ink);border:0;border-left:3px solid var(--cal-accent);border-radius:5px;text-align:left;min-width:0;padding:5px 6px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.cal-event strong,.cal-event small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+.cal-event strong{font-size:12px}.cal-event small{font-size:10px}.cal-rush{border-left-color:#dc2626;border-left-width:4px}.cal-closed{opacity:.7}
+.cal-more{background:transparent;border:0;color:#175ca4;cursor:pointer;font-size:11px;text-align:left;padding:3px}
+.cal-week .cal-cell{min-height:240px}.cal-agenda{margin-top:20px}
+.cal-agenda-card{width:100%;margin-top:6px;display:grid;grid-template-columns:minmax(105px,170px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px}
+.cal-agenda-card strong{font-size:14px}.cal-agenda-card small{font-size:12px}.cal-agenda-time,.cal-agenda-status{font-size:12px;font-weight:600}.cal-notes{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.cal-cell{min-height:52px;padding:3px}.cal-week .cal-cell{min-height:72px}.cal-cell-events{display:none}.cal-date{flex-direction:column;gap:2px;align-items:center;padding:4px 0}.cal-agenda-card{grid-template-columns:1fr;gap:4px}.cal-heading{align-items:flex-start}.cal-controls{flex-wrap:wrap}.cal-count{min-height:12px}}

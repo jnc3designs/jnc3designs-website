@@ -24,3 +24,8 @@ Development branch: `forge-125-command-center` · December 30, 2026.
 ## Verification
 
 30 automated tests passed including older workspace compatibility, retail stock/void atomicity, cost snapshots, unknown costs, cash versus allocation, invalid expenses and cross-month Central Time. Local Next.js build passed with placeholder Clerk build credentials. Authenticated pilot remains pending. No production merge or Bridge restart.
+
+
+## Owner verification update — December 30, 2026
+
+Jared confirmed test expense saved and persisted after refresh; creating a retail inventory lot, recording a sale, and voiding the sale all updated correctly. Linked expense/usage calculations, CSV export and mobile verification were not independently confirmed. Preview pilot passed for the reported workflows; production migration remains pending.
