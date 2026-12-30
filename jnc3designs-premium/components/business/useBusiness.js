@@ -1,6 +1,7 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-export default function useBusiness() {
+import {useAuth} from "@clerk/nextjs";
+import { createContext, createElement, useContext, useCallback, useEffect, useRef, useState } from "react";
+function useBusinessState() {
   const [data,setData]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
   const working=useRef(false), generation=useRef(0);
   const refresh=useCallback(async()=>{
@@ -27,4 +28,20 @@ export default function useBusiness() {
     finally{working.current=false;setBusy(false);}
   }
   return {data,error,busy,loading,refresh,mutate};
+}
+
+const BusinessContext=createContext(null);
+function AccountBusinessProvider({children}) {
+  const state=useBusinessState();
+  return createElement(BusinessContext.Provider,{value:state},children);
+}
+export function BusinessProvider({children}) {
+  const {userId,isLoaded}=useAuth();
+  if(!isLoaded||!userId)return createElement("p",null,"Loading signed-in workspace…");
+  return createElement(AccountBusinessProvider,{key:userId},children);
+}
+export default function useBusiness() {
+  const state=useContext(BusinessContext);
+  if(!state)throw new Error("BusinessProvider is required");
+  return state;
 }

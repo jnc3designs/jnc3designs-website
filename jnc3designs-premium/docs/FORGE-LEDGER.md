@@ -1222,3 +1222,19 @@ Status: Development implementation; owner preview pilot pending.
 - Preserve previous workspace data and the public site. No printer controls, live Bridge changes, or production merge.
 
 See [Forge #128](FORGE-128-SCHEDULING.md).
+
+
+---
+
+# Forge #129 — Read-only Bridge Integration and Efficiency
+
+Status: Development implementation; controlled live verification pending.
+
+- Inspected the separate Bridge repository and confirmed its remote main is the earlier connector-driven publishing implementation. Documented optimized local checkpoint fe88061 not verified on the host; service remains stopped per prior project notes.
+- Owner-only GET with allowlisted fields; preview deployment rejects Bridge POST. Shared existing snapshot is read only after owner authorization.
+- Persistent exact-name mapping to six independently named planning slots; duplicate and ambiguous names excluded. No automatic physical identity association.
+- Cloud receipt AND per-printer timestamps required for freshness; ETA from reported remaining minutes and observation timestamp.
+- Manual default refresh, explicit 60s visible-tab watch mode, local aging, and shared account-keyed private workspace fetches.
+- No control commands, Bridge source edits, publishing restart, automatic inventory usage, or production merge.
+
+See [Forge #129](FORGE-129-BRIDGE.md).

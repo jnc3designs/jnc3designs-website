@@ -1,8 +1,8 @@
 # JNC OS — Current Status
 
-## Development branch checkpoint — Forge #128
+## Development branch checkpoint — Forge #129
 
-Branch: `forge-125-command-center`. Forge #126 owner verified the saved customer, quote, order, payment and Printing workflow. Forge #127 owner verified test production spool creation, persistence and consumption deduction/low-stock update; catalog import, retail transfer and quote pricing from inventory are still pilot checks. Forge #128 adds the manual six-slot production scheduler, daily Central Time timeline, estimated duration, overlap checks, order-linked print jobs and recorded outcomes. Production remains at verified Forge #124. See [Forge #128 pilot](FORGE-128-SCHEDULING.md), [Forge #127](FORGE-127-INVENTORY.md), [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md) and [Forge #125](FORGE-125-COMMAND-CENTER.md). Forge #123 remains open pending live Bridge verification and measured function usage. Do not restart Bridge publishing until verified.
+Branch: `forge-125-command-center`. Forge #128 owner verified two scheduled jobs, sixth planning printer rename, and persistence on refresh; conflict rejection and manual outcome remain pilot checks. Forge #129 adds owner-authorized read-only Bridge snapshot parsing, exact-name mapping to six planning slots, freshness/finish estimates, manual refresh and opt-in visible-tab polling, and shared account-scoped business reads. No live printer connectivity verified. The Bridge remote main checkpoint differs from documented optimized local checkpoint `fe88061`; do not restart Bridge or change the publishing target until the local checkout and function usage baseline are verified. Production remains at verified Forge #124. See [Forge #129 verification](FORGE-129-BRIDGE.md), [Forge #128](FORGE-128-SCHEDULING.md), [Forge #127](FORGE-127-INVENTORY.md), [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md), [Forge #125](FORGE-125-COMMAND-CENTER.md). Forge #123 still open.
 
 ---
 

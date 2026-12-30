@@ -15,6 +15,7 @@ export async function readWorkspace(key, redis=client()) {
   if (!data || !Number.isSafeInteger(data.revision) || !Array.isArray(data.customers) || !Array.isArray(data.quotes) || !Array.isArray(data.orders)) throw new Error("Invalid business storage format");
   if ((data.inventory!=null&&!Array.isArray(data.inventory))||(data.movements!=null&&!Array.isArray(data.movements))) throw new Error("Invalid inventory storage format");
   if ((data.jobs!=null&&!Array.isArray(data.jobs))||(data.planners!=null&&!Array.isArray(data.planners))) throw new Error("Invalid scheduling storage format");
+  if(data.bridgeMappings!=null&&!Array.isArray(data.bridgeMappings))throw new Error("Invalid mapping storage format");
   return normalizeWorkspace(data);
 }
 // Compare-and-set protects against lost edits across devices and duplicate quote conversions.

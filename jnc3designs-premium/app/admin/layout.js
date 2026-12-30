@@ -1,5 +1,6 @@
 import CommandCenterShell from "../../components/command-center/CommandCenterShell";
 import "./command-center.css";
+import {BusinessProvider} from "../../components/business/useBusiness";
 
 export const metadata = {
   title: "JNC3 Command Center | JNC OS",
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default function AdminLayout({ children }) {
-  return <CommandCenterShell>{children}</CommandCenterShell>;
+  return <BusinessProvider><CommandCenterShell>{children}</CommandCenterShell></BusinessProvider>;
 }

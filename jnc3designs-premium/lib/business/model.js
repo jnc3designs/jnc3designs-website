@@ -3,8 +3,8 @@ import {planningPrinters, isActiveJob, overlaps, activeOrder, centralInstant} fr
 export const STAGES = ["Awaiting payment", "Queued", "Printing", "Quality check", "Ready for pickup", "Completed", "Cancelled"];
 export const METHODS = ["Cash", "Cash App", "Venmo", "Zelle", "PayPal", "Square", "Other"];
 export const MATERIALS = ["PLA", "PLA+", "PETG", "ASA", "ABS", "TPU", "Other"];
-export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [] });
-export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? []}; }
+export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [] });
+export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? []}; }
 export const usd = cents => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 export class BusinessError extends Error { constructor(message, status=400) { super(message); this.status=status; } }
 const fail = (message, status) => { throw new BusinessError(message, status); };
@@ -232,6 +232,15 @@ export function applyBusinessAction(workspace, action, value, deps) {
       item.rolls--;item.updatedAt=now;data.inventory.unshift(spool);
       move(item,"transfer",-1,"Transfer to production",{relatedId:spool.id});
       move(spool,"transfer",spool.weightGrams,"Transfer from retail",{relatedId:item.id});break;
+    }
+    case "bridge.map": {
+      const slot=record(planningPrinters(data),value.slotId,"Planning printer");
+      if(!slot.confirmed)fail("Confirm the planning printer name first.");
+      const bridgeName=text(value.bridgeName,"Exact Bridge name",120);
+      if(bridgeName&&data.bridgeMappings.some(m=>m.slotId!==slot.id&&m.bridgeName.toLowerCase()===bridgeName.toLowerCase()))fail("This Bridge name is already assigned to another slot.",409);
+      data.bridgeMappings=data.bridgeMappings.filter(m=>m.slotId!==slot.id);
+      if(bridgeName)data.bridgeMappings.push({slotId:slot.id,bridgeName,updatedAt:now});
+      break;
     }
     case "planner.rename": {
       const slot=record(planningPrinters(data),value.id,"Planning printer");

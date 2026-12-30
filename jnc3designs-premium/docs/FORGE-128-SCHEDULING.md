@@ -24,3 +24,7 @@ A new /admin/schedule page replaces demo production planning with persistent ord
 ## Validation and limits
 
 21 automated tests cover the earlier workflows plus Central Time/DST, overlapping intervals, unconfirmed sixth slot, job state transitions, prior workspace compatibility, overnight capacity and deadline checks. Next.js build uses placeholder Clerk configuration; owner authenticated preview checks remain pending. Job cap 1,500 and existing 2 MB shared workspace limit apply. No automatic rescheduling, hardware integration, accounting, or production migration.
+
+## Owner preview verification
+
+Jared confirmed two scheduled jobs, renamed sixth printer and observed both jobs and name persisted after refresh. Conflict and manual outcome checks remain open.
