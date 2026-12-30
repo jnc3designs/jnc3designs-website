@@ -1,3 +1,4 @@
+import { FinanceSnapshot } from "../business/FinanceWorkspace";
 import Link from "next/link";
 import FleetPanel from "./FleetPanel";
 import { BusinessSnapshot } from "../business/BusinessWorkspace";
@@ -9,6 +10,7 @@ export default function CommandCenterOverview() {
     <div className="cc-page-head"><div><h1>Command Center</h1><p>Production and business at a glance.</p></div><Link className="cc-button cc-primary" href="/admin/orders">View orders</Link></div>
     <FleetPanel/>
     <SchedulingSnapshot/>
+    <FinanceSnapshot/>
     <div className="cc-bottom-grid"><BusinessSnapshot/><InventorySnapshot/></div>
   </main>;
 }

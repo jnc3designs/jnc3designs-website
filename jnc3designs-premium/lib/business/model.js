@@ -2,9 +2,11 @@ import {planningPrinters, isActiveJob, overlaps, activeOrder, centralInstant} fr
 // The business engine is shared by the UI and server. All monetary records use integer US cents.
 export const STAGES = ["Awaiting payment", "Queued", "Printing", "Quality check", "Ready for pickup", "Completed", "Cancelled"];
 export const METHODS = ["Cash", "Cash App", "Venmo", "Zelle", "PayPal", "Square", "Other"];
+export const EXPENSE_KINDS = ["Inventory purchase", "Direct job cost", "Overhead"];
+export const EXPENSE_CATEGORIES = ["Filament / inventory", "Packaging", "Shipping", "Design / prototyping", "Equipment", "Maintenance", "Market fees", "Software", "Utilities", "Other"];
 export const MATERIALS = ["PLA", "PLA+", "PETG", "ASA", "ABS", "TPU", "Other"];
-export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [] });
-export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? []}; }
+export const emptyWorkspace = () => ({ revision: 0, customers: [], quotes: [], orders: [], inventory: [], movements: [], jobs: [], planners: [], bridgeMappings: [], expenses: [], retailSales: [] });
+export function normalizeWorkspace(workspace) { return {...workspace, inventory: workspace.inventory ?? [], movements: workspace.movements ?? [], jobs: workspace.jobs ?? [], planners: workspace.planners ?? [], bridgeMappings: workspace.bridgeMappings ?? [], expenses: workspace.expenses ?? [], retailSales: workspace.retailSales ?? []}; }
 export const usd = cents => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
 export class BusinessError extends Error { constructor(message, status=400) { super(message); this.status=status; } }
 const fail = (message, status) => { throw new BusinessError(message, status); };
@@ -173,6 +175,41 @@ export function applyBusinessAction(workspace, action, value, deps) {
       payment.voidedAt=now;payment.voidReason=reason;o.updatedAt=now;
       if(o.stage==="Queued" && balanceCents(o)>0)o.stage="Awaiting payment";
       break;
+    }
+    case "expense.create": {
+      cap(data.expenses);
+      const kind=choice(value.kind,EXPENSE_KINDS,"Expense type");
+      const order=kind==="Direct job cost"?record(data.orders,value.orderId,"Order"):null;
+      const amountCents=cents(value.amount,"Expense amount");
+      if(amountCents<1)fail("Expense must be positive.");
+      data.expenses.unshift({id:id(),kind,orderId:order?.id??null,category:choice(value.category,EXPENSE_CATEGORIES,"Category"),description:text(value.description,"Description",200,true),amountCents,date:date(value.date,"Payment date"),method:choice(value.method,METHODS,"Payment method"),reference:text(value.reference,"Reference",150),recordedAt:now});break;
+    }
+    case "expense.void": {
+      const expense=record(data.expenses,value.id,"Expense");
+      if(expense.voidedAt)fail("Expense is already voided.",409);
+      expense.voidReason=text(value.reason,"Correction reason",250,true);expense.voidedAt=now;break;
+    }
+    case "retail.sale": {
+      cap(data.retailSales);
+      const item=record(data.inventory,value.inventoryId,"Retail stock lot");
+      if(item.kind!=="retail")fail("Select retail inventory, not production filament.");
+      const rolls=number(value.rolls,"Rolls sold",1,item.rolls,true);
+      const unitPriceCents=cents(value.unitPrice,"Sale price per roll");
+      const totalCents=unitPriceCents*rolls;
+      if(totalCents<1||totalCents>100000000)fail("Sale total must be positive and at most $1,000,000.");
+      const sale={id:id(),inventoryId:item.id,label:spoolLabel(item),rolls,unitPriceCents,totalCents,costCents:item.costCents==null?null:item.costCents*rolls,date:date(value.date,"Sale date"),method:choice(value.method,METHODS,"Payment method"),reference:text(value.reference,"Reference",150),recordedAt:now};
+      item.rolls-=rolls;item.updatedAt=now;
+      data.retailSales.unshift(sale);
+      move(item,"retail sale",-rolls,"Recorded retail sale",{saleId:sale.id,costCents:sale.costCents});break;
+    }
+    case "retail.void": {
+      const sale=record(data.retailSales,value.id,"Retail sale");
+      if(sale.voidedAt)fail("Sale is already voided.",409);
+      const item=record(data.inventory,sale.inventoryId,"Retail lot");
+      if(item.rolls+sale.rolls>10000)fail("Correction exceeds stock limit. Verify stock first.");
+      const reason=text(value.reason,"Correction reason",250,true);
+      sale.voidedAt=now;sale.voidReason=reason;item.rolls+=sale.rolls;item.updatedAt=now;
+      move(item,"retail sale correction",sale.rolls,reason,{saleId:sale.id,costCents:sale.costCents==null?null:-sale.costCents});break;
     }
     case "inventory.create": {
       addInventory(value,choice(value.kind,["production","retail"],"Inventory type"));break;

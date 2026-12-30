@@ -1238,3 +1238,19 @@ Status: Development implementation; controlled live verification pending.
 - No control commands, Bridge source edits, publishing restart, automatic inventory usage, or production merge.
 
 See [Forge #129](FORGE-129-BRIDGE.md).
+
+
+---
+
+# Forge #130 — Finances & Profitability
+
+Status: Development implementation; authenticated finance pilot pending.
+
+Forge #129 owner verified six live read-only fleet reports in Preview; Bridge source committed and pushed as `3bdada4` (includes centralized publishing `fe88061`). Vercel function usage measurement remains outstanding.
+
+- Private monthly cash ledger from real recorded receipts and expenses; no duplicate order payments.
+- Paid retail sales atomically reduce private stock; void corrects ledger and restores stock.
+- Known material costs and linked direct expenses, lifetime order contribution before other costs, separate quote estimates and monthly CSV.
+- No bank, payment processor, automated tax, printer control, production merge or public catalog changes.
+
+See [Forge #130](FORGE-130-FINANCES.md).

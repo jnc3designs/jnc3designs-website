@@ -18,6 +18,7 @@ const navigation = [
     { label: "Customer orders", href: "/admin/orders", symbol: "▤" },
     { label: "Customers", href: "/admin/customers", symbol: "◎" },
     { label: "Filament inventory", href: "/admin/inventory", symbol: "◉" },
+    { label: "Finances", href: "/admin/finances", symbol: "$" },
   ] },
   { group: "Development", items: [
     { label: "JNC Forge", href: "/admin/forge", symbol: "⚒" },
@@ -38,7 +39,7 @@ export default function CommandCenterShell({ children }) {
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
-  const overview = ["/admin", "/admin/customers", "/admin/quotes", "/admin/orders", "/admin/inventory", "/admin/schedule"].includes(pathname);
+  const overview = ["/admin", "/admin/customers", "/admin/quotes", "/admin/orders", "/admin/inventory", "/admin/schedule", "/admin/finances"].includes(pathname);
   const active = navigation.flatMap(({ items }) => items).find(({ href }) => href === pathname);
   return (
     <div className="cc-shell">
@@ -65,7 +66,7 @@ export default function CommandCenterShell({ children }) {
             </div>
           ))}
         </nav>
-        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #129</small></div></div>
+        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #130</small></div></div>
       </aside>
       {menuOpen && <button type="button" className="cc-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="cc-main">

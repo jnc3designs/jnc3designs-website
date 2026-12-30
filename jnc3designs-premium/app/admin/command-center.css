@@ -75,3 +75,13 @@
 
 /* Forge 129: read-only Bridge mapping and evidence */
 .bridge-watch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f5f8fc;border:1px solid var(--cc-border);border-radius:8px;padding:10px 12px;margin-bottom:14px}.bridge-watch>span,.bridge-foot{font-size:12px;color:var(--cc-muted)}.bridge-estimate{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--cc-border);margin-top:12px;padding-top:9px;font-size:12px;color:var(--cc-muted)}.bridge-estimate strong{color:var(--cc-ink)}.bridge-map-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.bridge-map-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.bridge-map-row label{flex:1;min-width:130px}.bridge-map-row small{width:100%;color:var(--cc-muted)}.bridge-owner-id{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.bridge-owner-id code{overflow-wrap:anywhere;max-width:100%}.bridge-foot{margin:12px 0}.cc-fleet>.cc-panel{margin-bottom:16px}@media(max-width:700px){.bridge-map-grid{grid-template-columns:1fr}}
+
+/* Finance reporting uses the same compact operational workspace. */
+.finance-period{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.finance-period .biz-field{margin:0;min-width:190px}
+.finance-period>div{display:flex;flex:1;flex-direction:column;gap:4px}
+.finance-period>div strong{font-size:1.5rem}
+.finance-lines{display:grid;gap:0;margin:12px 0}
+.finance-lines>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e3e9f1}
+.finance-filter{margin:12px 0}
+.finance-filter .biz-search{max-width:340px}

@@ -25,3 +25,8 @@ The website uses existing Redis key `jnc:bridge:printers` and API `/api/bridge/p
 ## Verification
 
 26 automated tests cover prior workflows, owner access decisions, strict snapshot allowlist, dual timestamp freshness, identity mapping, duplicate/ambiguous names and estimated finish. Local build uses placeholder Clerk credentials; authenticated Vercel telemetry read, local Bridge version, real six-printer reporting and measured function usage are unverified. Production merge pending.
+
+
+## Owner verification update — December 30, 2026
+
+The owner set Preview owner authorization, refreshed while the optimized local Bridge was running, and observed fresh reports for all six explicitly mapped printers: Bambu P1S, X1C, P2S, H2D, X2D and P2S-2. Screenshot evidence showed three Ready and three Printing, with current reported progress, temperature and layer data, and finish estimates for printing units. The owner confirmed the Bridge config loads six printers and pushed local main `3bdada4` (Forge 129) including `fe88061` (centralized 60s cloud publishing). Terminal output showed `.env` ignored and untracked, only src/config/index.js staged for the six-printer commit, clean working tree and main up to date with origin. These are owner-reported verification results, not independent access to their running host. Bridge restart not requested or performed here. Vercel invocation baseline/cadence measurements, hidden-tab/watch aging tests and full production release review remain pending; Forge #123 remains open.
