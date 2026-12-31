@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { applyBusinessAction, BusinessError } from "../../../../lib/business/model";
+import {assertBusinessWritesEnabled} from "../../../../lib/business/readiness";
 import { readWorkspace, writeWorkspace, workspaceKey } from "../../../../lib/business/store";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export async function GET() {
 export async function POST(request) {
   try {
     const key=await getKey();
+    assertBusinessWritesEnabled();
     const origin=request.headers.get("origin");
     if (!origin || origin!==new URL(request.url).origin) return reply({error:"Invalid request origin."},403);
     const length=Number(request.headers.get("content-length")||0);

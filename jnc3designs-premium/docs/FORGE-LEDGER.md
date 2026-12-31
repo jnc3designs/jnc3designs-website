@@ -1326,3 +1326,15 @@ Status: development implementation; owner preview recovery rehearsal, access/pri
 - Environment presence checks and rollout/rollback instructions, no live migration or merge.
 
 See [Forge #135](FORGE-135-LAUNCH-PREPARATION.md).
+
+---
+
+# Forge #136 — Production Readiness & Staged Activation
+
+Status: Preview implementation; rollout not approved. Forge #135 owner confirmed synthetic recovery and cleanup.
+
+- Production business writes default locked; owner activation requires an explicit production environment flag and separate deployment.
+- Owner-only scoped storage inspection, anonymous API GET smoke test, estimated daily usage.
+- No real restore, migration, production merge, printer command or configuration change.
+
+See [Forge #136](FORGE-136-PRODUCTION-READINESS.md).

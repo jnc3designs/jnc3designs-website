@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {businessWritesEnabled,assertBusinessWritesEnabled,inspectScopedReadiness,readinessConfiguration} from "../lib/business/readiness.js";
+import {estimateDailyOperations} from "../lib/business/usage.js";
+import {workspaceKey} from "../lib/business/scope.js";
+import {emptyWorkspace} from "../lib/business/model.js";
+const preview={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"branch",JNC_OWNER_USER_ID:"owner"};
+const prod={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner"};
+test("production writes default locked, explicit true only; preview and development remain editable",()=>{
+ for(const flag of [undefined,"false","TRUE","1",""])assert.throws(()=>assertBusinessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:flag}));
+ assert.equal(businessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:"true"}),true);
+ assert.equal(businessWritesEnabled(preview),true);
+ assert.equal(businessWritesEnabled({}),true);
+ assert.throws(()=>assertBusinessWritesEnabled({VERCEL:"1"}));
+ assert.throws(()=>workspaceKey("owner",{VERCEL:"1"}));
+});
+test("readiness reads only exact owner deployment scope; no key is returned",async()=>{
+ const keys=[];const redis={get:async k=>{keys.push(k);return null;}};
+ const report=await inspectScopedReadiness({userId:"owner",env:preview,redis});
+ assert.deepEqual(keys,[workspaceKey("owner",preview)]);
+ assert.equal(report.workspace.exists,false);assert.equal(report.workspace.records,0);
+ assert.equal(report.workspace.integrity,true);assert.ok(!JSON.stringify(report).includes(keys[0]));
+ const existing=await inspectScopedReadiness({userId:"owner",env:prod,redis:{get:async k=>{assert.equal(k,workspaceKey("owner",prod));return {...emptyWorkspace(),revision:3};}}});
+ assert.equal(existing.workspace.exists,true);assert.equal(existing.workspace.revision,3);assert.equal(existing.configuration.writesEnabled,false);
+});
+test("unauthorized readiness fails before storage; failed storage does not become empty",async()=>{
+ let calls=0;const redis={get:async()=>{calls++;throw Error("Unavailable");}};
+ await assert.rejects(inspectScopedReadiness({userId:"other",env:preview,redis}));assert.equal(calls,0);
+ await assert.rejects(inspectScopedReadiness({userId:"owner",env:preview,redis}),/Unavailable/);
+});
+test("configuration never exposes values; usage estimate distinguishes requests from client calls",()=>{
+ const config=readinessConfiguration({...prod,KV_REST_API_URL:"secret-url",KV_REST_API_TOKEN:"secret-token",JNC_BRIDGE_API_KEY:"secret-key"});
+ assert.equal(config.bridgePublisher,true);assert.equal(config.storage,true);assert.ok(!JSON.stringify(config).includes("secret"));
+ assert.deepEqual(estimateDailyOperations({bridgeHours:24,watchHours:4,watchTabs:1,workspaceReads:25,mutations:20}),{bridge:1440,watch:240,reads:25,writes:20,requests:1725,redisCalls:1745});
+ assert.equal(estimateDailyOperations({bridgeHours:999,watchHours:-2,watchTabs:1,workspaceReads:"bad",mutations:0}).requests,1440);
+});

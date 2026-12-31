@@ -29,3 +29,7 @@ Release Review reports presence of owner ID, storage variables and (Preview only
 ## Preview rehearsal request compatibility fix
 
 Owner screenshot showed "Recovery rehearsal accepts no uploaded data" on a button request that sends no payload. The former null-body-only check rejected runtime-provided empty streams. The endpoint now accepts null or truly zero-byte request bodies, checks declared length, and rejects actual content, invalid lengths, stream failures and excessive empty chunks without buffering uploaded data. Authorization, same-origin validation, synthetic-only storage scope, expiry and cleanup are unchanged. Added three regression tests (58 total passed); authenticated Preview rerun required.
+
+## Owner rehearsal confirmation — December 30, 2026
+
+Screenshot confirms the corrected Preview rehearsal passed at 11:16:55 PM CT: revision 17, 15 collections, 19 synthetic records, cleanup confirmed. Owner ID, storage URL/token and Preview branch scope present. This is not a real-data restore or production configuration test.

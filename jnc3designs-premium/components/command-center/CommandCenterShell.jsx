@@ -34,7 +34,7 @@ const notices = {
   "/admin/forge": "Development workspace — engineering examples are not operational business tools.",
 };
 
-export default function CommandCenterShell({ children }) {
+export default function CommandCenterShell({ children, writesEnabled=true }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -70,7 +70,7 @@ export default function CommandCenterShell({ children }) {
             </div>
           ))}
         </nav>
-        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #135</small></div></div>
+        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #136</small></div></div>
       </aside>
       {menuOpen && <button type="button" className="cc-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="cc-main">
@@ -80,6 +80,7 @@ export default function CommandCenterShell({ children }) {
           <div className="cc-account"><span className="cc-release">Work in progress</span><UserButton /><OwnerSignOut /></div>
         </header>
         <div id="cc-content" className={overview ? "cc-content" : "cc-content cc-legacy"}>
+          {!writesEnabled&&<div className="cc-notice" role="status">Production verification mode · business edits locked. Read records and verify configuration before operational activation.</div>}
           {notices[pathname] && <div className="cc-notice" role="note">{notices[pathname]}</div>}
           {children}
         </div>

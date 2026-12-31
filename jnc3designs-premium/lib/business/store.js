@@ -1,6 +1,7 @@
 import "server-only";
 import { Redis } from "@upstash/redis";
 import { BusinessError } from "./model";
+import {assertBusinessWritesEnabled} from "./readiness";
 import {decodeWorkspace} from "./decode";
 
 // Workspace keys are scoped to authenticated Clerk users and deployment environments.
@@ -24,6 +25,7 @@ redis.call('SET', KEYS[1], ARGV[2])
 return 1
 `;
 export async function writeWorkspace(key, oldRevision, next, redis=client()) {
+  assertBusinessWritesEnabled();
   const payload=JSON.stringify(next);
   if (Buffer.byteLength(payload,"utf8")>2_000_000) throw new BusinessError("Workspace storage limit reached. Export your records before adding more.",409);
   const result=await redis.eval(CAS,[key],[String(oldRevision),payload]);

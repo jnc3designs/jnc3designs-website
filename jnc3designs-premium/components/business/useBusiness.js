@@ -1,7 +1,7 @@
 "use client";
 import {useAuth} from "@clerk/nextjs";
 import { createContext, createElement, useContext, useCallback, useEffect, useRef, useState } from "react";
-function useBusinessState() {
+function useBusinessState(writesEnabled) {
   const [data,setData]=useState(null),[error,setError]=useState(""),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);
   const working=useRef(false), generation=useRef(0);
   const refresh=useCallback(async()=>{
@@ -17,6 +17,7 @@ function useBusinessState() {
   },[]);
   useEffect(()=>{refresh();return()=>{generation.current++;};},[refresh]);
   async function mutate(action,value) {
+    if(!writesEnabled){setError("Production business edits are locked until operational activation is approved.");return false;}
     if(working.current||!data)return false;
     working.current=true;generation.current++;setBusy(true);setLoading(false);setError("");
     try{
@@ -31,14 +32,14 @@ function useBusinessState() {
 }
 
 const BusinessContext=createContext(null);
-function AccountBusinessProvider({children}) {
-  const state=useBusinessState();
+function AccountBusinessProvider({children,writesEnabled}) {
+  const state=useBusinessState(writesEnabled);
   return createElement(BusinessContext.Provider,{value:state},children);
 }
-export function BusinessProvider({children}) {
+export function BusinessProvider({children,writesEnabled=true}) {
   const {userId,isLoaded}=useAuth();
   if(!isLoaded||!userId)return createElement("p",null,"Loading signed-in workspace…");
-  return createElement(AccountBusinessProvider,{key:userId},children);
+  return createElement(AccountBusinessProvider,{key:userId,writesEnabled},children);
 }
 export default function useBusiness() {
   const state=useContext(BusinessContext);
