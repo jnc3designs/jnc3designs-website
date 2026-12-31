@@ -3,6 +3,7 @@ import {NextResponse} from "next/server";
 import {Redis} from "@upstash/redis";
 import {BusinessError} from "../../../../lib/business/model";
 import {authorizeRecovery,runRecoveryDrill} from "../../../../lib/business/recovery";
+import {isEmptyRequest} from "../../../../lib/business/empty-request";
 import {readWorkspace} from "../../../../lib/business/store";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
@@ -13,7 +14,7 @@ export async function POST(request){
     authorizeRecovery(userId);
     if(request.headers.get("origin")!==new URL(request.url).origin)return reply({error:"Invalid request origin."},403);
     // No payload accepted; the entire fixture is constructed on the server.
-    if(request.body!==null)return reply({error:"Recovery rehearsal accepts no uploaded data."},400);
+    if(!await isEmptyRequest(request))return reply({error:"Recovery rehearsal accepts no uploaded data."},400);
     if(!process.env.KV_REST_API_URL||!process.env.KV_REST_API_TOKEN)return reply({error:"Preview storage is not configured."},503);
     const redis=new Redis({url:process.env.KV_REST_API_URL,token:process.env.KV_REST_API_TOKEN});
     return reply(await runRecoveryDrill({userId,redis,readWorkspace}));

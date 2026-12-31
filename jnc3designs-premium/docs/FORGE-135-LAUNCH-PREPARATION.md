@@ -25,3 +25,7 @@ Release Review reports presence of owner ID, storage variables and (Preview only
 ## Verification
 
 55 automated tests passed (including synthetic restore, permission isolation, collision, corrupt reads, cleanup failure, and root layout separation). Production-shaped build succeeded with placeholder Clerk configuration; no live Redis or Clerk credentials used. Public routes retained in build manifest and public static HTML retains tag. Authenticated Preview rehearsal, device/security/privacy checks, real backup restore, actual usage and production authorization still pending.
+
+## Preview rehearsal request compatibility fix
+
+Owner screenshot showed "Recovery rehearsal accepts no uploaded data" on a button request that sends no payload. The former null-body-only check rejected runtime-provided empty streams. The endpoint now accepts null or truly zero-byte request bodies, checks declared length, and rejects actual content, invalid lengths, stream failures and excessive empty chunks without buffering uploaded data. Authorization, same-origin validation, synthetic-only storage scope, expiry and cleanup are unchanged. Added three regression tests (58 total passed); authenticated Preview rerun required.
