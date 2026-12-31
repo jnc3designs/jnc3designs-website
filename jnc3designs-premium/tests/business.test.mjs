@@ -10,9 +10,12 @@ test("JNC markup uses material cost rounded up and 4x; discount precedes design 
   assert.equal(quoteCalculation({...base,quantity:10,discount:25,designFee:30}).totalCents,18000);
   assert.equal(quoteCalculation({...base,mode:"full"}).totalCents,3080);
 });
-test("workspace scope isolates user, preview branch and production; production fails closed",()=>{
-  const env={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"forge-125-command-center"};
-  assert.notEqual(workspaceKey("user_A",env),workspaceKey("user_B",env));
+test("workspace scope isolates user, preview branch and production; deployed environments fail closed",()=>{
+  const env={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"forge-125-command-center",JNC_OWNER_USER_ID:"user_A"};
+  assert.throws(()=>workspaceKey("user_B",env));
+  assert.throws(()=>workspaceKey("user_A",{...env,JNC_OWNER_USER_ID:""}));
+  assert.throws(()=>workspaceKey("user_A",{...env,VERCEL_GIT_COMMIT_REF:""}));
+  assert.notEqual(workspaceKey("user_A",{}),workspaceKey("user_B",{}));
   assert.notEqual(workspaceKey("user_A",env),workspaceKey("user_A",{...env,VERCEL_GIT_COMMIT_REF:"other"}));
   assert.notEqual(workspaceKey("user_A",env),workspaceKey("user_A",{VERCEL_ENV:"production",JNC_OWNER_USER_ID:"user_A"}));
   assert.throws(()=>workspaceKey("user_B",{VERCEL_ENV:"production",JNC_OWNER_USER_ID:"user_A"}));

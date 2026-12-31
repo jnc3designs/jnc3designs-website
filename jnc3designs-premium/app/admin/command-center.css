@@ -145,3 +145,8 @@
 .prio-reviewed-label{color:#22613c;font-weight:650;margin-left:auto}.prio-is-reviewed{background:#f7faf8}.prio-telemetry{margin:12px 0 0;font-size:12px}.prio-live-label{font-size:12px}
 .prio-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0}.prio-rules p{color:#526782;font-size:13px}
 @media(max-width:850px){.prio-grid,.prio-filters,.prio-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.prio-rules{grid-template-columns:1fr}.prio-mini{grid-template-columns:1fr;gap:5px}.prio-mini .cc-button{justify-self:start}}@media(max-width:540px){.prio-grid{grid-template-columns:1fr}.prio-filters{grid-template-columns:1fr 1fr}.prio-card .cc-actions{flex-wrap:wrap}}
+
+.release-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
+.release-counts>div{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #dbe3ed;border-radius:9px;background:#f7f9fc}
+.release-counts strong{font-size:1.5rem;color:#153354}
+.release-counts span{font-size:.87rem;color:#51647b}

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { Redis } from "@upstash/redis";
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
@@ -17,45 +18,30 @@ function isBridgeAuthorized(request) {
   const configuredKey = process.env.JNC_BRIDGE_API_KEY;
   const providedKey = request.headers.get("x-jnc-bridge-key");
 
-  return Boolean(
-    configuredKey &&
-      providedKey &&
-      providedKey === configuredKey
-  );
+  if(!configuredKey||!providedKey)return false;
+  const expected=Buffer.from(configuredKey), supplied=Buffer.from(providedKey);
+  return expected.length===supplied.length&&timingSafeEqual(expected,supplied);
 }
 
 export async function POST(request) {
   if(process.env.VERCEL_ENV!=="production")return reply({status:"read_only",message:"Preview Bridge endpoint is read-only."},403);
-  if (!isBridgeAuthorized(request)) {
-    return NextResponse.json(
-      {
-        status: "unauthorized",
-        message: "Invalid or missing Bridge key.",
-      },
-      {
-        status: 401,
-      }
-    );
-  }
-
+  if(!isBridgeAuthorized(request))return reply({status:"unauthorized",message:"Invalid or missing Bridge key."},401);
   try {
-    const payload = await request.json();
-
-    if (
-      !payload ||
-      !Array.isArray(payload.printers)
-    ) {
-      return NextResponse.json(
-        {
-          status: "invalid_request",
-          message:
-            "Request body must contain a printers array.",
-        },
-        {
-          status: 400,
-        }
-      );
+    const maxBytes=128*1024;
+    if(Number(request.headers.get("content-length")||0)>maxBytes)return reply({status:"invalid_request",message:"Bridge request too large."},413);
+    const reader=request.body?.getReader();
+    if(!reader)return reply({status:"invalid_request",message:"Missing Bridge body."},400);
+    let bytes=0, raw="";const decoder=new TextDecoder();
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      bytes+=value.byteLength;
+      if(bytes>maxBytes){await reader.cancel();return reply({status:"invalid_request",message:"Bridge request too large."},413);}
+      raw+=decoder.decode(value,{stream:true});
     }
+    raw+=decoder.decode();
+    let payload;try{payload=JSON.parse(raw);}catch{return reply({status:"invalid_request",message:"Invalid Bridge JSON."},400);}
+    if(!payload||!Array.isArray(payload.printers)||payload.printers.length>100||payload.printers.some(p=>!p||typeof p.name!=="string"||!p.name.trim()))return reply({status:"invalid_request",message:"Expected up to 100 named printer records."},400);
 
     const state = {
       version: payload.version || "1.0",
@@ -68,32 +54,10 @@ export async function POST(request) {
 
     await client().set(PRINTER_STATE_KEY, state);
 
-    return NextResponse.json(
-      {
-        status: "accepted",
-        receivedAt: state.receivedAt,
-        printerCount: state.printers.length,
-      },
-      {
-        status: 202,
-      }
-    );
-  } catch (error) {
-    console.error(
-      "Unable to store Bridge printer state:",
-      error
-    );
-
-    return NextResponse.json(
-      {
-        status: "error",
-        message:
-          "Unable to store Bridge printer state.",
-      },
-      {
-        status: 500,
-      }
-    );
+    return reply({status:"accepted",receivedAt:state.receivedAt,printerCount:state.printers.length},202);
+  } catch {
+    // Do not log printer job contents, authorization headers or storage exceptions.
+    return reply({status:"error",message:"Unable to store Bridge printer state."},500);
   }
 }
 

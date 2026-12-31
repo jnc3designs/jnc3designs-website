@@ -23,3 +23,7 @@ Development branch: `forge-125-command-center` · December 30, 2026.
 ## Verification
 
 47 automated tests pass (including prior modules, alert source rules, review scope/change validation, source resolution, stale/unknown telemetry and fresh mapping). Authenticated owner pilot remains pending. Production unchanged.
+
+## Owner verification — December 30, 2026
+
+Owner reported all tests worked. Screenshot showed two urgent past-planned-finish job conditions, two plan-ahead conditions (low stock and outstanding balance), and one reviewed-today condition. Production unchanged.

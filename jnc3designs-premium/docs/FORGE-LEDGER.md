@@ -1302,3 +1302,15 @@ Forge #132 owner verified the three requested maintenance tests.
 - No external notifications, live control, forecasts, payment handling or production merge.
 
 See [Forge #133](FORGE-133-PRIORITIES.md).
+
+---
+
+# Forge #134 — Operational Release Review
+
+Status: development implementation; authenticated release review, recovery drill and approval pending. Forge #133 owner reported all tests worked.
+
+- Release review, versioned checksum backup and local verification.
+- Deployed owner-only access, fail-closed preview branch scope, Bridge request hardening.
+- No production merge, restore, deletion or migration.
+
+See [Forge #134](FORGE-134-RELEASE-REVIEW.md).
