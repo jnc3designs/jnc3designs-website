@@ -1355,10 +1355,22 @@ See [Forge #137](FORGE-137-OPERATIONAL-LAUNCH.md).
 
 # Forge #138 — Independent File Recovery Rehearsal
 
-Status: development implementation; owner Preview pilot pending. Forge #137 owner confirmed matched recovery and Clerk mode.
+Status: development implementation; owner Preview file recovery passed revision 33 / 31 records / 15 collections, exact comparison, no active source read and cleanup; post-rehearsal active workspace confirmation pending. Forge #137 owner confirmed matched recovery and Clerk mode.
 
 - Explicitly approved Preview test-backup upload to own server, strict bounded validation, isolated NX/expiry temporary recovery and verified cleanup without reading active workspace.
 - File-only source supports older backups and absent or damaged source keys; reports collection counts and exact match, not record contents.
 - Existing local verifier and no-upload matched rehearsal retained; no active restore, production merge, migration, deletion or printer commands.
 
 See [Forge #138](FORGE-138-DISASTER-RECOVERY.md).
+
+---
+
+# Forge #139 — Protected Operational Restoration
+
+Status: development implementation; Preview owner pilot and separate production approval pending.
+
+- Server-signed production-only backup format and owner-scoped atomic restore-to-missing-key, disabled until explicit approval and configured live Clerk/signing key, with normal business writes locked.
+- Preview synthetic drill uses same core with temporary NX/TTL, exact readback and second restore rejected; cleanup verified.
+- No actual active restore, production deployment, migration, flag change, or printer commands.
+
+See [Forge #139](FORGE-139-PROTECTED-RESTORE.md).
