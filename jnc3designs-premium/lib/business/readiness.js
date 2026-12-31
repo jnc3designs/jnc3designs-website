@@ -2,17 +2,24 @@ import {BusinessError} from "./model.js";
 import {workspaceKey} from "./scope.js";
 import {decodeWorkspace} from "./decode.js";
 import {inspectWorkspace} from "./backup.js";
+// Key prefixes indicate mode only, not validity or account identity.
+export function clerkKeyMode(env=process.env){
+  const pk=env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY??"",sk=env.CLERK_SECRET_KEY??"";
+  if(pk.startsWith("pk_live_")&&sk.startsWith("sk_live_"))return "Production";
+  if(pk.startsWith("pk_test_")&&sk.startsWith("sk_test_"))return "Development";
+  return "Mixed or unconfirmed";
+}
 // Production business edits are a separate activation decision, not a deployment side effect.
 export function businessWritesEnabled(env=process.env){
-  if(env.VERCEL_ENV==="production")return env.JNC_ENABLE_PRODUCTION_WRITES==="true";
+  if(env.VERCEL_ENV==="production")return env.JNC_ENABLE_PRODUCTION_WRITES==="true"&&clerkKeyMode(env)==="Production";
   if(env.VERCEL==="1"&&env.VERCEL_ENV!=="preview"&&env.VERCEL_ENV!=="development")return false;
   return true;
 }
 export function assertBusinessWritesEnabled(env=process.env){
-  if(!businessWritesEnabled(env))throw new BusinessError("Production business edits are locked until operational activation is approved.",403);
+  if(!businessWritesEnabled(env))throw new BusinessError("Production business edits are locked until activation is approved and production Clerk keys are configured.",403);
 }
 export function readinessConfiguration(env=process.env){
-  return {environment:env.VERCEL_ENV==="production"?"Production":env.VERCEL_ENV==="preview"?"Preview":"Development",owner:!!env.JNC_OWNER_USER_ID,storage:!!(env.KV_REST_API_URL&&env.KV_REST_API_TOKEN),branch:env.VERCEL_ENV==="preview"?!!env.VERCEL_GIT_COMMIT_REF:null,bridgePublisher:env.VERCEL_ENV==="production"?!!env.JNC_BRIDGE_API_KEY:null,writesEnabled:businessWritesEnabled(env)};
+  return {clerkMode:clerkKeyMode(env),environment:env.VERCEL_ENV==="production"?"Production":env.VERCEL_ENV==="preview"?"Preview":"Development",owner:!!env.JNC_OWNER_USER_ID,storage:!!(env.KV_REST_API_URL&&env.KV_REST_API_TOKEN),branch:env.VERCEL_ENV==="preview"?!!env.VERCEL_GIT_COMMIT_REF:null,bridgePublisher:env.VERCEL_ENV==="production"?!!env.JNC_BRIDGE_API_KEY:null,writesEnabled:businessWritesEnabled(env)};
 }
 export async function inspectScopedReadiness({userId,env=process.env,redis}){
   const key=workspaceKey(userId,env);

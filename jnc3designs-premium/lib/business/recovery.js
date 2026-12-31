@@ -1,10 +1,11 @@
-// Synthetic recovery rehearsal only. No caller-provided records or storage keys.
+// Isolated synthetic and matched recovery rehearsals only. No uploaded records or caller-controlled storage keys.
 import {randomUUID} from "node:crypto";
 import {isDeepStrictEqual} from "node:util";
 import {applyBusinessAction,emptyWorkspace,BusinessError} from "./model.js";
 import {createBackup,verifyBackup,collections} from "./backup.js";
 import {savedPriorities} from "./priorities.js";
 import {workspaceKey} from "./scope.js";
+import {decodeWorkspace} from "./decode.js";
 export const DRILL_TTL_SECONDS=900;
 export function authorizeRecovery(userId,env=process.env){
   if(env.VERCEL_ENV!=="preview")throw new BusinessError("Recovery rehearsal is enabled only in Preview.",403);
@@ -38,9 +39,30 @@ export function recoveryFixture(){
 export async function runRecoveryDrill({userId,env=process.env,redis,readWorkspace}){
   authorizeRecovery(userId,env);
   const original=recoveryFixture();
-  const raw=JSON.stringify(await createBackup(original,"Synthetic drill"));
+  const backup=await createBackup(original,"Synthetic drill");
+  return roundTrip({backup,redis,readWorkspace,kind:"synthetic"});
+}
+// The only server inputs from a downloaded backup are revision and checksum.
+// No imported records, caller-controlled keys, or production restore capability.
+export async function runMatchedBackupDrill({userId,env=process.env,redis,readWorkspace,proof}){
+  authorizeRecovery(userId,env);
+  if(!validRecoveryProof(proof))throw new BusinessError("Select a verified Preview backup of the current workspace.",400);
+  const source=workspaceKey(userId,env);
+  const raw=await redis.get(source);
+  if(raw===null)throw new BusinessError("No saved workspace exists to match. No rehearsal was run.",409);
+  const original=decodeWorkspace(raw);
+  const backup=await createBackup(original,"Preview");
+  if(original.revision!==proof.revision||backup.sha256!==proof.sha256)throw new BusinessError("Backup does not match the current saved workspace. Refresh, download a new backup, and verify it. No temporary copy was created.",409);
+  return roundTrip({backup,redis,readWorkspace,kind:"matched"});
+}
+export function validRecoveryProof(proof){
+  return !!proof&&typeof proof==="object"&&Object.keys(proof).length===2&&Number.isSafeInteger(proof.revision)&&proof.revision>=0&&typeof proof.sha256==="string"&&/^[a-f0-9]{64}$/.test(proof.sha256);
+}
+async function roundTrip({backup,redis,readWorkspace,kind}){
+  const original=backup.workspace;
+  const raw=JSON.stringify(backup);
   const check=await verifyBackup(raw);
-  if(check.errors.length)throw new Error("Synthetic backup invalid.");
+  if(check.errors.length)throw new Error("Recovery backup invalid.");
   const parsed=JSON.parse(raw).workspace;
   // Separate prefix from every business and Bridge key; UUID and NX prevent overwrites.
   const key="jnc:recovery-drill:v1:"+randomUUID();
@@ -55,5 +77,5 @@ export async function runRecoveryDrill({userId,env=process.env,redis,readWorkspa
     if(Number(await redis.del(key))!==1)throw new Error("Temporary recovery cleanup not confirmed.");
   }
   if(await redis.get(key)!==null)throw new Error("Temporary recovery cleanup not confirmed.");
-  return {status:"passed",revision:restored.revision,collections:collections.length,records:Object.values(check.counts).reduce((a,b)=>a+b,0),cleanup:"confirmed",completedAt:new Date().toISOString()};
+  return {status:"passed",kind,revision:restored.revision,collections:collections.length,records:Object.values(check.counts).reduce((a,b)=>a+b,0),cleanup:"confirmed",completedAt:new Date().toISOString()};
 }

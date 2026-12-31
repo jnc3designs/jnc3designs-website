@@ -28,3 +28,7 @@ Usage estimator is hypothetical: centralized Bridge fleet publish per minute, vi
 ## Verification
 
 Automated readiness tests exercise default lock, explicit activation, Preview behavior, unknown scope, exact owner key, storage failure, no credential exposure and deterministic estimator. Actual authenticated Preview acceptance, target configuration and owner approval are pending.
+
+## Owner confirmation — December 30, 2026 CT
+
+Workspace revision 33/31 records unchanged, structural checks passed. Eight-hour Bridge estimate 765 API requests and 785 Redis client calls. Credential-free smoke test inconclusive, then explicit signed-out app denials for all three direct GET endpoints and Clerk login redirect from /admin were confirmed in screenshots. Preview navigation and these GET checks passed; actual provider usage, non-owner and production checks remain pending. Forge 137 adds a production Clerk key-mode guard to the explicit activation flag.

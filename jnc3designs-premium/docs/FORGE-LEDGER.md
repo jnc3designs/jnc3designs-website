@@ -1338,3 +1338,15 @@ Status: Preview implementation; rollout not approved. Forge #135 owner confirmed
 - No real restore, migration, production merge, printer command or configuration change.
 
 See [Forge #136](FORGE-136-PRODUCTION-READINESS.md).
+
+---
+
+# Forge #137 — Operational Launch Preparation
+
+Status: development implementation. Forge #136 owner confirmed preview integrity, estimator and signed-out navigation and three direct GET denials.
+
+- Local downloaded backup reader reconstruction and matched saved-workspace temporary recovery with explicit owner consent, no file upload, expiry and verified cleanup.
+- Production Clerk key-mode configuration indicator and additional production write gate.
+- No active data restore, migration, production merge or printer commands; actual disaster recovery workflow and launch decisions pending.
+
+See [Forge #137](FORGE-137-OPERATIONAL-LAUNCH.md).

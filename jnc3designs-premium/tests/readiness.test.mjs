@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {businessWritesEnabled,assertBusinessWritesEnabled,inspectScopedReadiness,readinessConfiguration} from "../lib/business/readiness.js";
+import {businessWritesEnabled,assertBusinessWritesEnabled,inspectScopedReadiness,readinessConfiguration,clerkKeyMode} from "../lib/business/readiness.js";
 import {estimateDailyOperations} from "../lib/business/usage.js";
 import {workspaceKey} from "../lib/business/scope.js";
 import {emptyWorkspace} from "../lib/business/model.js";
 const preview={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"branch",JNC_OWNER_USER_ID:"owner"};
-const prod={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner"};
+const prod={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner",NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_sample",CLERK_SECRET_KEY:"sk_live_sample"};
 test("production writes default locked, explicit true only; preview and development remain editable",()=>{
  for(const flag of [undefined,"false","TRUE","1",""])assert.throws(()=>assertBusinessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:flag}));
  assert.equal(businessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:"true"}),true);
@@ -33,4 +33,15 @@ test("configuration never exposes values; usage estimate distinguishes requests 
  assert.equal(config.bridgePublisher,true);assert.equal(config.storage,true);assert.ok(!JSON.stringify(config).includes("secret"));
  assert.deepEqual(estimateDailyOperations({bridgeHours:24,watchHours:4,watchTabs:1,workspaceReads:25,mutations:20}),{bridge:1440,watch:240,reads:25,writes:20,requests:1725,redisCalls:1745});
  assert.equal(estimateDailyOperations({bridgeHours:999,watchHours:-2,watchTabs:1,workspaceReads:"bad",mutations:0}).requests,1440);
+});
+
+test("production activation requires live-mode key prefixes and returns no credentials",()=> {
+ const flag={VERCEL_ENV:"production",JNC_ENABLE_PRODUCTION_WRITES:"true"};
+ assert.equal(businessWritesEnabled(flag),false);
+ assert.equal(businessWritesEnabled({...flag,NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_test_sample",CLERK_SECRET_KEY:"sk_test_sample"}),false);
+ assert.equal(businessWritesEnabled({...flag,NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_sample",CLERK_SECRET_KEY:"sk_test_sample"}),false);
+ assert.equal(clerkKeyMode({...flag,NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_test_sample",CLERK_SECRET_KEY:"sk_test_sample"}),"Development");
+ assert.equal(clerkKeyMode(prod),"Production");
+ assert.equal(businessWritesEnabled({...prod,...flag}),true);
+ assert.ok(!JSON.stringify(readinessConfiguration(prod)).includes("sample"));
 });
