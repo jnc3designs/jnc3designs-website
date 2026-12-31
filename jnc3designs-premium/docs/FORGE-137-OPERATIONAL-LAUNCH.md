@@ -33,3 +33,7 @@ Official Clerk setup: https://clerk.com/docs/guides/development/deployment/produ
 ## Local verification
 
 68 automated tests pass, including local exact-file verification, stale/mismatched/unavailable source rejection before writes, authorization, strict bounded proof request, exact temporary round-trip, active data preservation and production Clerk mode gating. Local optimized build uses placeholder Clerk configuration. Real authenticated Preview rehearsal, provider usage, privacy, non-owner access, production configuration and operational approval remain pending.
+
+## Owner confirmation — December 31, 2026 CT
+
+Owner screenshots show checksum and reader reconstruction matches revision 33 / 31 records, matched rehearsal successful at 12:20:12 PM CT with 15 collections and cleanup confirmed. Clerk Development mode and owner/storage/branch presence confirmed for Preview. Forge 138 adds a separately approved independent file-upload rehearsal for Preview test data only; the 137 no-upload verification and matched rehearsal remain unchanged. Production configuration, usage and independent recovery remain to be reviewed.

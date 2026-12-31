@@ -106,3 +106,91 @@ test("matched proof request accepts only bounded exact metadata, including strea
  const streamed=new Request("https://example.test",{method:"POST",duplex:"half",body:new ReadableStream({start(c){c.enqueue(new Uint8Array(257));c.close();}})});
  assert.equal(await proofBody(streamed),null);
 });
+
+import {runIndependentBackupDrill} from "../lib/business/recovery.js";
+import {validateIndependentBackup} from "../lib/business/independent-backup.js";
+import {readBackupBody} from "../lib/business/backup-body.js";
+import {MAX_BACKUP_BYTES} from "../lib/business/backup.js";
+import {emptyWorkspace} from "../lib/business/model.js";
+const independent=({raw,redis,userId="owner",context=env})=>runIndependentBackupDrill({userId,env:context,redis,readWorkspace,raw});
+test("independent file rehearsal works when active workspace is missing and never consults a source key",async()=>{
+ const {redis,values,calls,backup}=await matchedFixture();
+ values.delete(currentKey);
+ const before=structuredClone(values);
+ const result=await independent({raw:JSON.stringify(backup),redis});
+ assert.equal(result.kind,"independent");assert.equal(result.source,"downloaded_file");assert.equal(result.sourceWorkspaceRead,false);
+ assert.equal(result.revision,33);assert.equal(result.collections,15);assert.equal(result.cleanup,"confirmed");
+ assert.deepEqual(result.counts,inspectWorkspace(backup.workspace).counts);
+ assert.equal(result.records,Object.values(result.counts).reduce((a,b)=>a+b,0));
+ assert.equal(calls.length,4);assert.match(calls[0][1],/^jnc:recovery-drill:v1:/);
+ assert.deepEqual(calls[0][2],{nx:true,ex:900});
+ assert.ok(calls.every(c=>c[1]===calls[0][1]));
+ assert.deepEqual(values,before);
+ assert.ok(!JSON.stringify(result).includes("SYNTHETIC RECOVERY TEST"));
+ assert.ok(!JSON.stringify(result).includes(calls[0][1]));
+});
+test("independent rehearsal restores an older export while current workspace is newer or damaged",async()=>{
+ for(const current of [{...recoveryFixture(),revision:90},{revision:"damaged"}]){
+   const {redis,values,calls,backup}=await matchedFixture();
+   values.set(currentKey,current);
+   values.set("jnc:bridge:printers",{printers:[]});
+   const before=structuredClone(values);
+   const result=await independent({raw:JSON.stringify(backup),redis});
+   assert.equal(result.revision,33);assert.equal(result.status,"passed");assert.deepEqual(values,before);
+   assert.ok(calls.every(c=>c[1]!==currentKey&&c[1]!=="jnc:bridge:printers"));
+ }
+});
+test("independent rehearsal rejects non-owner, signed-out, production and missing scopes before Redis",async()=>{
+ const {redis,calls,backup}=await matchedFixture();
+ for(const [userId,context] of [[null,env],["other",env],["owner",{...env,VERCEL_ENV:"production"}],["owner",{...env,JNC_OWNER_USER_ID:""}],["owner",{...env,VERCEL_GIT_COMMIT_REF:""}]]){
+   await assert.rejects(independent({raw:JSON.stringify(backup),redis,userId,context}));
+ }
+ assert.equal(calls.length,0);
+});
+test("independent file validation rejects malformed, tampered, production-labeled and unknown fields",async()=>{
+ const {redis,calls,backup}=await matchedFixture();
+ const tampered=structuredClone(backup);tampered.workspace.customers[0].name="Changed";
+ const broken=structuredClone(backup);broken.workspace.customers=[];
+ const extra=structuredClone(backup);extra.workspace.targetKey=currentKey;
+ const malformed=[null,"", "{}", "{", JSON.stringify({...backup,environment:"Production"}), JSON.stringify(tampered),JSON.stringify(broken),JSON.stringify(extra),JSON.stringify({...backup,exportedAt:"invalid"}),JSON.stringify({...backup,targetKey:currentKey})];
+ for(const raw of malformed)await assert.rejects(independent({raw,redis}));
+ assert.equal(calls.length,0);
+ const valid=await validateIndependentBackup(JSON.stringify(backup));assert.equal(valid.summary.revision,33);
+});
+test("independent rehearsal fails closed on collision, changed readback or cleanup failure including empty backup missing",async()=>{
+ const backup=await createBackup(recoveryFixture(),"Preview"),raw=JSON.stringify(backup);
+ for(const [options,pattern] of [[{collision:true},/not acquired/],[{corrupt:true},/mismatch/],[{cleanupFails:true},/Storage unavailable/]]){
+   const {redis,values,calls}=fakeRedis(options),before=structuredClone(values);
+   await assert.rejects(independent({raw,redis}),pattern);
+   assert.equal(calls[0][2].ex,900);assert.equal(calls[0][2].nx,true);
+   assert.ok(calls.every(c=>c[1]===calls[0][1]));
+   if(options.collision)assert.equal(calls.length,1);
+   if(!options.cleanupFails)assert.deepEqual(values,before);
+ }
+ const {redis,values,calls}=fakeRedis(),get=redis.get;
+ redis.get=async key=>key.startsWith("jnc:recovery-drill:")&&values.has(key)?null:get(key);
+ await assert.rejects(independent({raw:JSON.stringify(await createBackup(emptyWorkspace(),"Preview")),redis}),/data unavailable/);
+ assert.ok(calls.some(c=>c[0]==="del"));
+});
+test("file upload body rejects wrong content type, oversize declarations or streams, malformed UTF-8 and incomplete bodies",async()=>{
+ const raw=JSON.stringify(await createBackup(recoveryFixture(),"Preview"));
+ const request=(body,headers={})=>new Request("https://example.test",{method:"POST",headers:{"content-type":"application/json",...headers},body});
+ assert.equal(await readBackupBody(request(raw)),raw);
+ await assert.rejects(readBackupBody(request(raw,{"content-type":"text/plain"})),/Expected/);
+ await assert.rejects(readBackupBody(request(raw,{"content-length":String(MAX_BACKUP_BYTES+1)})),/size/);
+ await assert.rejects(readBackupBody(request(raw,{"content-length":"1"})),/incomplete/);
+ await assert.rejects(readBackupBody(request("")),/empty/);
+ await assert.rejects(readBackupBody(request(new Uint8Array([255]))),/UTF-8/);
+ const stream=new Request("https://example.test",{method:"POST",duplex:"half",headers:{"content-type":"application/json"},body:new ReadableStream({start(c){c.enqueue(new Uint8Array(MAX_BACKUP_BYTES+1));c.close();}})});
+ await assert.rejects(readBackupBody(stream),/size/);
+});
+
+import {authorizeFileRecoveryRequest} from "../lib/business/recovery.js";
+test("file recovery request requires exact same origin, explicit consent and owner authorization",()=>{
+ const req=headers=>new Request("https://example.test/api/admin/recovery-file",{method:"POST",headers});
+ const valid={origin:"https://example.test","x-jnc-recovery-consent":"preview-test-only"};
+ assert.doesNotThrow(()=>authorizeFileRecoveryRequest("owner",req(valid),env));
+ for(const headers of [{},{...valid,origin:"https://untrusted.test"},{origin:valid.origin},{...valid,"x-jnc-recovery-consent":"yes"}])assert.throws(()=>authorizeFileRecoveryRequest("owner",req(headers),env));
+ for(const user of [null,"other"])assert.throws(()=>authorizeFileRecoveryRequest(user,req(valid),env));
+ assert.throws(()=>authorizeFileRecoveryRequest("owner",req(valid),{...env,VERCEL_ENV:"production"}));
+});

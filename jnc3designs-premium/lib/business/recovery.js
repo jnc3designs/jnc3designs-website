@@ -1,4 +1,4 @@
-// Isolated synthetic and matched recovery rehearsals only. No uploaded records or caller-controlled storage keys.
+// Isolated recovery rehearsals only. No active-key restore or caller-controlled storage keys.
 import {randomUUID} from "node:crypto";
 import {isDeepStrictEqual} from "node:util";
 import {applyBusinessAction,emptyWorkspace,BusinessError} from "./model.js";
@@ -6,10 +6,16 @@ import {createBackup,verifyBackup,collections} from "./backup.js";
 import {savedPriorities} from "./priorities.js";
 import {workspaceKey} from "./scope.js";
 import {decodeWorkspace} from "./decode.js";
+import {validateIndependentBackup} from "./independent-backup.js";
 export const DRILL_TTL_SECONDS=900;
 export function authorizeRecovery(userId,env=process.env){
   if(env.VERCEL_ENV!=="preview")throw new BusinessError("Recovery rehearsal is enabled only in Preview.",403);
   workspaceKey(userId,env);
+}
+export function authorizeFileRecoveryRequest(userId,request,env=process.env){
+  authorizeRecovery(userId,env);
+  if(request.headers.get("origin")!==new URL(request.url).origin)throw new BusinessError("Invalid request origin.",403);
+  if(request.headers.get("x-jnc-recovery-consent")!=="preview-test-only")throw new BusinessError("Temporary Preview file recovery approval is required.",400);
 }
 export function recoveryFixture(){
   let s=emptyWorkspace(),n=0;
@@ -58,6 +64,13 @@ export async function runMatchedBackupDrill({userId,env=process.env,redis,readWo
 export function validRecoveryProof(proof){
   return !!proof&&typeof proof==="object"&&Object.keys(proof).length===2&&Number.isSafeInteger(proof.revision)&&proof.revision>=0&&typeof proof.sha256==="string"&&/^[a-f0-9]{64}$/.test(proof.sha256);
 }
+// File-only source: deliberately never fetch or consult a workspace key.
+export async function runIndependentBackupDrill({userId,env=process.env,redis,readWorkspace,raw}){
+  authorizeRecovery(userId,env);
+  const {backup,summary}=await validateIndependentBackup(raw);
+  const result=await roundTrip({backup,redis,readWorkspace,kind:"independent"});
+  return {...result,source:"downloaded_file",sourceWorkspaceRead:false,counts:summary.counts,exportedAt:summary.exportedAt};
+}
 async function roundTrip({backup,redis,readWorkspace,kind}){
   const original=backup.workspace;
   const raw=JSON.stringify(backup);
@@ -70,7 +83,14 @@ async function roundTrip({backup,redis,readWorkspace,kind}){
   if(claimed!=="OK")throw new Error("Temporary recovery key not acquired.");
   let restored;
   try{
-    restored=await readWorkspace(key,redis);
+    // Missing temporary data must fail even for an empty revision-zero backup.
+    // Pass the actual reader a read capability for exactly this acquired key.
+    restored=await readWorkspace(key,{get:async requested=>{
+      if(requested!==key)throw new Error("Recovery key mismatch.");
+      const value=await redis.get(key);
+      if(value==null)throw new Error("Temporary recovery data unavailable.");
+      return value;
+    }});
     if(!isDeepStrictEqual(restored,original))throw new Error("Recovery content mismatch.");
   }finally{
     // Only the newly acquired key; expiry remains as fallback if deletion fails.
