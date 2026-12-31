@@ -34,7 +34,7 @@ const notices = {
   "/admin/forge": "Development workspace — engineering examples are not operational business tools.",
 };
 
-export default function CommandCenterShell({ children, writesEnabled=true }) {
+export default function CommandCenterShell({ children, writesEnabled=true, environment="Development" }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function CommandCenterShell({ children, writesEnabled=true }) {
         </Link>
         <div className="cc-workspace">
           <span className="cc-workspace-avatar" aria-hidden="true">J</span>
-          <div><strong>JNC3Designs</strong><small>Midland, Texas</small></div>
+          <div><strong>JNC3Designs</strong><small>Midland, Texas · {environment}</small></div>
         </div>
         <nav id="cc-nav" aria-label="Command Center navigation">
           {navigation.map(({ group, items }) => (
@@ -70,14 +70,14 @@ export default function CommandCenterShell({ children, writesEnabled=true }) {
             </div>
           ))}
         </nav>
-        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #139</small></div></div>
+        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #140</small></div></div>
       </aside>
       {menuOpen && <button type="button" className="cc-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="cc-main">
         <header className="cc-top">
           <button type="button" className="cc-menu" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} aria-controls="cc-nav" onClick={() => setMenuOpen(!menuOpen)}>☰</button>
-          <div className="cc-breadcrumb">JNC OS <span aria-hidden="true">/</span> <strong>{active?.label || "Workspace"}</strong></div>
-          <div className="cc-account"><span className="cc-release">Work in progress</span><UserButton /><OwnerSignOut /></div>
+          <div className="cc-breadcrumb">JNC OS <span aria-hidden="true">/</span> <strong>{active?.label || "Workspace"}</strong><small className="cc-mobile-environment">{environment}{environment==="Production"?(writesEnabled?" · Edits enabled":" · Locked"):" · Test workspace"}</small></div>
+          <div className="cc-account"><span className="cc-release">{environment==="Production"?(writesEnabled?"Production · Edits enabled":"Production · Locked"):environment+" · Test workspace"}</span><UserButton /><OwnerSignOut /></div>
         </header>
         <div id="cc-content" className={overview ? "cc-content" : "cc-content cc-legacy"}>
           {!writesEnabled&&<div className="cc-notice" role="status">Production verification mode · business edits locked. Read records and verify configuration before operational activation.</div>}

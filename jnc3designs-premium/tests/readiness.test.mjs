@@ -5,7 +5,7 @@ import {estimateDailyOperations} from "../lib/business/usage.js";
 import {workspaceKey} from "../lib/business/scope.js";
 import {emptyWorkspace} from "../lib/business/model.js";
 const preview={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"branch",JNC_OWNER_USER_ID:"owner"};
-const prod={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner",NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_sample",CLERK_SECRET_KEY:"sk_live_sample"};
+const prod={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner",NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_sample",CLERK_SECRET_KEY:"sk_live_sample",KV_REST_API_URL:"sample-url",KV_REST_API_TOKEN:"sample-token",JNC_BACKUP_SIGNING_KEY:"ab".repeat(32)};
 test("production writes default locked, explicit true only; preview and development remain editable",()=>{
  for(const flag of [undefined,"false","TRUE","1",""])assert.throws(()=>assertBusinessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:flag}));
  assert.equal(businessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:"true"}),true);
@@ -44,4 +44,17 @@ test("production activation requires live-mode key prefixes and returns no crede
  assert.equal(clerkKeyMode(prod),"Production");
  assert.equal(businessWritesEnabled({...prod,...flag}),true);
  assert.ok(!JSON.stringify(readinessConfiguration(prod)).includes("sample"));
+});
+
+test("production activation requires configured restore capability and both requested flags fail closed",async()=>{
+ const {protectionConfiguration}=await import("../lib/business/protection-config.js");
+ const active={...prod,JNC_ENABLE_PRODUCTION_WRITES:"true"};
+ for(const missing of ["JNC_OWNER_USER_ID","KV_REST_API_URL","KV_REST_API_TOKEN","JNC_BACKUP_SIGNING_KEY"])assert.equal(businessWritesEnabled({...active,[missing]:""}),false);
+ assert.equal(businessWritesEnabled({...active,JNC_BACKUP_SIGNING_KEY:"bad"}),false);
+ assert.equal(businessWritesEnabled(active),true);
+ const conflict={...active,JNC_ENABLE_PROTECTED_RESTORE:"true"};
+ assert.equal(businessWritesEnabled(conflict),false);assert.equal(protectionConfiguration(conflict).restoreEnabled,false);
+ const recover={...conflict,JNC_ENABLE_PRODUCTION_WRITES:"false"};
+ assert.equal(businessWritesEnabled(recover),false);assert.equal(protectionConfiguration(recover).restoreEnabled,true);
+ assert.doesNotMatch(JSON.stringify(readinessConfiguration(active)),/abababababab|sample-url|sample-token/);
 });

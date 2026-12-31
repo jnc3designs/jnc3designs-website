@@ -9,14 +9,25 @@ export function clerkKeyMode(env=process.env){
   if(pk.startsWith("pk_test_")&&sk.startsWith("sk_test_"))return "Development";
   return "Mixed or unconfirmed";
 }
-// Production business edits are a separate activation decision, not a deployment side effect.
+export function backupSigningKeyConfigured(env=process.env){
+  return typeof env.JNC_BACKUP_SIGNING_KEY==="string"&&/^[a-fA-F0-9]{64}$/.test(env.JNC_BACKUP_SIGNING_KEY);
+}
+export function productionActivationChecks(env=process.env){
+  return {
+    owner:!!env.JNC_OWNER_USER_ID,storage:!!(env.KV_REST_API_URL&&env.KV_REST_API_TOKEN),
+    clerkLive:clerkKeyMode(env)==="Production",signingKey:backupSigningKeyConfigured(env),
+    restoreLocked:env.JNC_ENABLE_PROTECTED_RESTORE!=="true",
+    writeRequested:env.JNC_ENABLE_PRODUCTION_WRITES==="true",
+  };
+}
+// Production edits require prerequisites and a separate explicit activation decision.
 export function businessWritesEnabled(env=process.env){
-  if(env.VERCEL_ENV==="production")return env.JNC_ENABLE_PRODUCTION_WRITES==="true"&&clerkKeyMode(env)==="Production";
+  if(env.VERCEL_ENV==="production")return Object.values(productionActivationChecks(env)).every(Boolean);
   if(env.VERCEL==="1"&&env.VERCEL_ENV!=="preview"&&env.VERCEL_ENV!=="development")return false;
   return true;
 }
 export function assertBusinessWritesEnabled(env=process.env){
-  if(!businessWritesEnabled(env))throw new BusinessError("Production business edits are locked until activation is approved and production Clerk keys are configured.",403);
+  if(!businessWritesEnabled(env))throw new BusinessError("Production business edits are locked. Approval, production authentication, storage and signing-key configuration, and disabled restoration are required.",403);
 }
 export function readinessConfiguration(env=process.env){
   return {clerkMode:clerkKeyMode(env),environment:env.VERCEL_ENV==="production"?"Production":env.VERCEL_ENV==="preview"?"Preview":"Development",owner:!!env.JNC_OWNER_USER_ID,storage:!!(env.KV_REST_API_URL&&env.KV_REST_API_TOKEN),branch:env.VERCEL_ENV==="preview"?!!env.VERCEL_GIT_COMMIT_REF:null,bridgePublisher:env.VERCEL_ENV==="production"?!!env.JNC_BRIDGE_API_KEY:null,writesEnabled:businessWritesEnabled(env)};

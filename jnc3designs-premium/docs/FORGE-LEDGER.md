@@ -1367,10 +1367,23 @@ See [Forge #138](FORGE-138-DISASTER-RECOVERY.md).
 
 # Forge #139 — Protected Operational Restoration
 
-Status: development implementation; Preview owner pilot and separate production approval pending.
+Status: Preview owner verified December 31, 2026: protected restore revision 17 / 19 synthetic records / 15 collections, exact readback, overwrite blocked, cleanup confirmed; current workspace revision 33 / 31 records unchanged. Separate production approval pending.
 
 - Server-signed production-only backup format and owner-scoped atomic restore-to-missing-key, disabled until explicit approval and configured live Clerk/signing key, with normal business writes locked.
 - Preview synthetic drill uses same core with temporary NX/TTL, exact readback and second restore rejected; cleanup verified.
 - No actual active restore, production deployment, migration, flag change, or printer commands.
 
 See [Forge #139](FORGE-139-PROTECTED-RESTORE.md).
+
+---
+
+# Forge #140 — Final Operational Readiness
+
+Status: Preview implementation; owner manual checklist/pilot and separate production approval pending.
+
+- Deployment-local manual readiness checklist, review export and proposed data setup; no business mutations or implicit launch approval.
+- Production writes require owner, storage, live Clerk and valid-format backup signing key; simultaneous restore/edit flags lock both.
+- Environment identification in desktop/mobile header, private response headers, anonymous checks include signed export.
+- 87 automated tests and local Next build passed. Actual mobile/account/provider verification pending. No production configuration or deployment changed.
+
+See [Forge #140](FORGE-140-FINAL-READINESS.md).

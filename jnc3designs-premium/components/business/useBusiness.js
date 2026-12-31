@@ -17,7 +17,7 @@ function useBusinessState(writesEnabled) {
   },[]);
   useEffect(()=>{refresh();return()=>{generation.current++;};},[refresh]);
   async function mutate(action,value) {
-    if(!writesEnabled){setError("Production business edits are locked until activation is approved and production Clerk keys are configured.");return false;}
+    if(!writesEnabled){setError("Production business edits are locked. Review the activation prerequisites on Release review.");return false;}
     if(working.current||!data)return false;
     working.current=true;generation.current++;setBusy(true);setLoading(false);setError("");
     try{

@@ -150,3 +150,20 @@
 .release-counts>div{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid #dbe3ed;border-radius:9px;background:#f7f9fc}
 .release-counts strong{font-size:1.5rem;color:#153354}
 .release-counts span{font-size:.87rem;color:#51647b}
+
+/* Forge 140: release-specific manual evidence and environment identity. */
+.cc-mobile-environment{display:none}
+.launch-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.launch-progress progress{height:10px;flex:1;min-width:90px;accent-color:#176ac0}
+.launch-progress span{font-size:13px;color:var(--cc-muted)}
+.launch-items{display:grid;gap:8px;margin:14px 0}
+.launch-item{display:flex;gap:12px;align-items:flex-start;cursor:pointer;border:1px solid var(--cc-border);border-radius:9px;padding:13px;min-width:0}
+.launch-item input{width:20px;height:20px;flex:none;accent-color:#176ac0;margin:2px 0}
+.launch-item>span{min-width:0;display:flex;flex-direction:column;gap:4px}
+.launch-item small{color:var(--cc-muted);line-height:1.4;font-size:13px;overflow-wrap:anywhere}
+.launch-item small.launch-reviewed{color:#17643a;font-weight:600}
+.launch-subheading{margin-top:20px!important}
+.launch-steps{padding-left:22px;color:var(--cc-muted);font-size:14px;line-height:1.6}
+.launch-steps li{margin:6px 0}
+@media(max-width:800px){.cc-mobile-environment{display:block;color:#895611;font-weight:600;font-size:10px;line-height:1.2;margin-top:3px}.cc-breadcrumb>strong{display:inline}.cc-top{height:auto;min-height:66px;gap:8px;padding:8px 12px}.cc-account{gap:6px}.cc-menu{flex:none}}
+@media(max-width:420px){.cc-breadcrumb{font-size:12px;line-height:1.2}.cc-breadcrumb span{margin:0 2px}.cc-account .owner-signout-button{min-height:40px}.cc-shell .cc-button{white-space:normal;min-height:44px}.launch-progress{gap:8px}.launch-progress strong{font-size:14px}.launch-item{padding:12px 10px}.release-counts{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}}
