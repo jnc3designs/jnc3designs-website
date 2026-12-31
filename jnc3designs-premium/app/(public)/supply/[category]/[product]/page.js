@@ -1,11 +1,11 @@
-import { products, materialDetails } from "../../../../data/catalog";
-import Badge from "../../../../components/Badge";
-import FilamentSwatch from "../../../../components/FilamentSwatch";
-import InventoryBadge from "../../../../components/InventoryBadge";
-import JNCButton from "../../../../components/JNCButton";
-import JNCCard from "../../../../components/JNCCard";
-import MaterialHighlights from "../../../../components/MaterialHighlights";
-import { canPurchase } from "../../../../data/inventory";
+import { products, materialDetails } from "../../../../../data/catalog";
+import Badge from "../../../../../components/Badge";
+import FilamentSwatch from "../../../../../components/FilamentSwatch";
+import InventoryBadge from "../../../../../components/InventoryBadge";
+import JNCButton from "../../../../../components/JNCButton";
+import JNCCard from "../../../../../components/JNCCard";
+import MaterialHighlights from "../../../../../components/MaterialHighlights";
+import { canPurchase } from "../../../../../data/inventory";
 
 export default async function ProductPage({ params }) {
   const { category, product: productSlug } = await params;

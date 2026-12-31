@@ -22,3 +22,7 @@ Forge #133 owner reported all tests worked; screenshot confirms two past-planned
 
 ## Local verification
 49 automated domain tests passed; production-shaped build uses placeholder Clerk settings, not live auth or Redis. Authenticated preview checks, recovery, measured usage, privacy review, and production verification remain pending.
+
+## Owner verification — December 30, 2026
+
+Owner screenshot confirms Preview revision 33, 31 records, backup checksum and structural checks passed. Actual recovery remained untested at this checkpoint.

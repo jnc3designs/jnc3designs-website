@@ -1,5 +1,5 @@
-import { supplyCategories, products } from "../../../data/catalog";
-import ProductCard from "../../../components/ProductCard";
+import { supplyCategories, products } from "../../../../data/catalog";
+import ProductCard from "../../../../components/ProductCard";
 
 export default async function CategoryPage({ params }) {
   const { category: categorySlug } = await params;

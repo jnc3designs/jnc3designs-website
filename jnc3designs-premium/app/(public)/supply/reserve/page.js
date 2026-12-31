@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import Badge from "../../../components/Badge";
+import Badge from "../../../../components/Badge";
 
 function getStockText(stock) {
   const count = Number(stock);

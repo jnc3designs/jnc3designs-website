@@ -1,3 +1,5 @@
+import {ClerkProvider} from "@clerk/nextjs";
+import "../globals.css";
 import {auth} from "@clerk/nextjs/server";
 import {workspaceKey} from "../../lib/business/scope";
 import OwnerSignOut from "../../components/OwnerSignOut";
@@ -14,7 +16,7 @@ export const dynamic="force-dynamic";
 export default async function AdminLayout({ children }) {
   const {userId}=await auth();
   try {workspaceKey(userId);} catch {
-    return <main className="cc-content" style={{maxWidth:760,margin:"48px auto"}}><section className="cc-panel"><h1>Command Center access restricted</h1><p>Only the configured owner may access this deployed workspace. Check owner and environment configuration before continuing.</p>{userId&&!process.env.JNC_OWNER_USER_ID&&<p>Signed-in account ID: <code>{userId}</code></p>}<p>No business workspace was loaded.</p><OwnerSignOut/></section></main>;
+    return <html lang="en"><body><ClerkProvider><main className="cc-content" style={{maxWidth:760,margin:"48px auto"}}><section className="cc-panel"><h1>Command Center access restricted</h1><p>Only the configured owner may access this deployed workspace. Check owner and environment configuration before continuing.</p>{userId&&!process.env.JNC_OWNER_USER_ID&&<p>Signed-in account ID: <code>{userId}</code></p>}<p>No business workspace was loaded.</p><OwnerSignOut/></section></main></ClerkProvider></body></html>;
   }
-  return <BusinessProvider><CommandCenterShell>{children}</CommandCenterShell></BusinessProvider>;
+  return <html lang="en"><body><ClerkProvider><BusinessProvider><CommandCenterShell>{children}</CommandCenterShell></BusinessProvider></ClerkProvider></body></html>;
 }

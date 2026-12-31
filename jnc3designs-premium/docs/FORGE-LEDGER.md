@@ -1314,3 +1314,15 @@ Status: development implementation; authenticated release review, recovery drill
 - No production merge, restore, deletion or migration.
 
 See [Forge #134](FORGE-134-RELEASE-REVIEW.md).
+
+---
+
+# Forge #135 — Operational Launch Preparation
+
+Status: development implementation; owner preview recovery rehearsal, access/privacy checks, usage, and release approval pending. Forge #134 owner confirmed backup verification (revision 33, 31 records).
+
+- Preview-only synthetic isolated backup recovery, NX/expiry and verified cleanup.
+- Public analytics root separated from private admin document; unchanged URL paths.
+- Environment presence checks and rollout/rollback instructions, no live migration or merge.
+
+See [Forge #135](FORGE-135-LAUNCH-PREPARATION.md).
