@@ -7,13 +7,13 @@ export default function CustomerHub() {
     <section className="section">
 
       <Badge color="purple">
-        👥 Customer Hub
+        👥 Static Customer Records
       </Badge>
 
       <h2>Customer Relationships</h2>
 
       <p className="operations-muted">
-        Every customer relationship becomes part of the platform's memory.
+        Reference records from source code; persistent customer data is not connected.
       </p>
 
       <div className="customer-grid">

@@ -1,8 +1,8 @@
+import Link from "next/link";
 import OperationsHeader from "../../../components/OperationsHeader";
-import JNCCard from "../../../components/JNCCard";
 import Badge from "../../../components/Badge";
-import LivePrinterStatus from "../../../components/LivePrinterStatus";
-import ProductionQueue from "../../../components/ProductionQueue";
+import FleetPanel from "../../../components/command-center/FleetPanel";
+import { BusinessProductionQueue } from "../../../components/business/BusinessWorkspace";
 
 export default function ProductionPage() {
   return (
@@ -11,50 +11,28 @@ export default function ProductionPage() {
         badge="🖨️ Operations Module"
         badgeColor="yellow"
         title="Production"
-        description="Monitor live printer activity, production jobs, maintenance, and print workflow."
+        description="Review printer readings and planned production."
         backHref="/admin"
         backLabel="Operations"
       />
 
       <section className="section">
         <Badge color="yellow">
-          🏗 Live Production Workspace
+          🏗 Printer telemetry
         </Badge>
 
         <h2>Print Farm Activity</h2>
 
         <p className="operations-muted">
-          Current printer information synchronized through JNC Bridge.
+          Read-only JNC Bridge telemetry. Last-known readings are distinguished from fresh data.
         </p>
 
-        <LivePrinterStatus />
+        <FleetPanel detailed />
       </section>
 
-      <ProductionQueue />
+      <section className="cc-panel"><div className="cc-section-heading"><div><h2>Production scheduling</h2><p>Plan print jobs across six printers. Manual schedule separate from telemetry.</p></div><Link className="cc-button cc-primary" href="/admin/schedule">Open schedule</Link></div></section>
+      <BusinessProductionQueue />
 
-      <section className="section">
-        <Badge color="blue">
-          🛠 Production Management
-        </Badge>
-
-        <div className="operations-grid">
-          <JNCCard hover={false}>
-            <h3>⚠ Maintenance</h3>
-
-            <p>
-              Track nozzle changes, lubrication, and scheduled maintenance.
-            </p>
-          </JNCCard>
-
-          <JNCCard hover={false}>
-            <h3>📈 Production Metrics</h3>
-
-            <p>
-              Future print statistics and printer utilization.
-            </p>
-          </JNCCard>
-        </div>
-      </section>
     </main>
   );
 }

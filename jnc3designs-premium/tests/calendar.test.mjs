@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {emptyWorkspace,normalizeWorkspace,applyBusinessAction} from "../lib/business/model.js";
+import {calendarDays,shiftCalendar,calendarEntries,entriesOnDay,calendarTime} from "../lib/business/calendar.js";
+let n=0;const apply=(s,a,v)=>applyBusinessAction(s,a,v,{now:"2026-12-30T12:00:00Z",id:()=>String(++n)});
+const base={title:"Vendor market",type:"Market",priority:"Standard",allDay:true,startDate:"2027-01-02",endDate:"2027-01-03",location:"Midland",notes:"Bring canopy"};
+test("calendar dates navigate across year, leap month, and week boundaries",()=>{
+  assert.equal(calendarDays("2027-01-01","month").length,42);
+  assert.equal(calendarDays("2027-01-01","week")[0],"2026-12-27");
+  assert.deepEqual(calendarDays("2027-01-01","day"),["2027-01-01"]);
+  assert.equal(shiftCalendar("2026-12-31","month",1),"2027-01-01");
+  assert.equal(shiftCalendar("2024-02-29","month",-1),"2024-01-01");
+});
+test("events persist in upgraded workspace, edit, complete, reopen, and cancel with history",()=>{
+  let s=normalizeWorkspace({revision:0,customers:[],quotes:[],orders:[]});
+  s=apply(s,"event.create",base);const id=s.events[0].id;
+  assert.equal(s.events[0].status,"Planned");
+  assert.equal(entriesOnDay(calendarEntries(s),"2027-01-02").length,1);
+  assert.equal(entriesOnDay(calendarEntries(s),"2027-01-03").length,1);
+  assert.equal(entriesOnDay(calendarEntries(s),"2027-01-04").length,0);
+  s=apply(s,"event.update",{...base,id,title:"Updated market",startDate:"2027-01-04",endDate:"2027-01-04"});
+  assert.equal(s.events[0].title,"Updated market");assert.equal(s.events.length,1);
+  s=apply(s,"event.status",{id,status:"Completed"});assert.equal(calendarEntries(s).length,0);assert.equal(calendarEntries(s,{closed:true}).length,1);
+  s=apply(s,"event.status",{id,status:"Planned"});assert.equal(calendarEntries(s).length,1);
+  s=apply(s,"event.status",{id,status:"Cancelled"});assert.equal(calendarEntries(s).length,0);assert.equal(calendarEntries(s,{closed:true})[0].status,"Cancelled");
+  assert.throws(()=>apply(s,"event.update",{...base,id}));assert.throws(()=>apply(s,"event.status",{id,status:"Planned"}));
+});
+test("timed events support overnight and exclusive midnight end; reject DST gaps and reversed dates",()=>{
+  let s=emptyWorkspace();
+  const timed={...base,allDay:false,startLocal:"2027-01-02T23:00",endLocal:"2027-01-03T00:00"};
+  s=apply(s,"event.create",timed);
+  const entries=calendarEntries(s);
+  assert.equal(entriesOnDay(entries,"2027-01-02").length,1);assert.equal(entriesOnDay(entries,"2027-01-03").length,0);
+  assert.match(calendarTime(entries[0],"2027-01-02"),/Midnight/);
+  assert.throws(()=>apply(s,"event.create",{...timed,startLocal:"2027-03-14T02:30",endLocal:"2027-03-14T04:00"}));
+  assert.throws(()=>apply(s,"event.create",{...timed,startLocal:"2027-11-07T01:30",endLocal:"2027-11-07T04:00"}));
+  assert.throws(()=>apply(s,"event.create",{...base,endDate:"2027-01-01"}));
+  assert.throws(()=>apply(s,"event.create",{...base,type:"Unknown"}));assert.throws(()=>apply(s,"event.create",{...base,orderId:"missing"}));
+  assert.throws(()=>apply(s,"event.create",{...base,allDay:"true"}));
+});
+test("order and job entries derive from source records without duplicating or modifying them",()=>{
+  let s=apply(emptyWorkspace(),"customer.create",{name:"Test"});
+  s=apply(s,"order.create",{customerId:s.customers[0].id,item:"Rush order",quantity:1,total:20,dueDate:"2027-01-03",priority:"Rush"});
+  const o=s.orders[0];
+  s=apply(s,"job.create",{orderId:o.id,printerId:"slot-1",title:"Print plate",startLocal:"2027-01-02T23:00",durationMinutes:180,units:1});
+  s=apply(s,"event.create",{...base,type:"Pickup",orderId:o.id});
+  const day=entriesOnDay(calendarEntries(s),"2027-01-03");
+  assert.equal(day.length,3);assert.equal(day[0].type,"Order deadline");assert.equal(day[1].detail,"Bambu P1S");
+  assert.equal(s.orders.length,1);assert.equal(s.jobs.length,1);assert.equal(s.orders[0].stage,"Awaiting payment");
+  assert.equal(entriesOnDay(calendarEntries(s,{types:["Print job"]}),"2027-01-02").length,1);
+  s=apply(s,"event.status",{id:s.events[0].id,status:"Completed"});assert.equal(s.orders[0].stage,"Awaiting payment");
+  s=apply(s,"order.update",{id:o.id,stage:"Queued",dueDate:"2027-01-04",priority:"Rush"});
+  assert.equal(entriesOnDay(calendarEntries(s,{types:["Order deadline"]}),"2027-01-03").length,0);
+  assert.equal(entriesOnDay(calendarEntries(s,{types:["Order deadline"]}),"2027-01-04").length,1);
+});

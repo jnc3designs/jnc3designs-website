@@ -1,19 +1,5 @@
-import InventorySummary from "../../../components/InventorySummary";
-import OperationsHeader from "../../../components/OperationsHeader";
-
-export default function InventoryPage() {
-  return (
-    <main>
-      <OperationsHeader
-        badge="🧵 Operations Module"
-        badgeColor="green"
-        title="Inventory"
-        description="Monitor current filament quantities and quickly identify products that need to be restocked."
-        backHref="/admin"
-        backLabel="Operations"
-      />
-
-      <InventorySummary />
-    </main>
-  );
+import InventoryWorkspace from "../../../components/business/InventoryWorkspace";
+import {products} from "../../../data/catalog";
+export default function InventoryPage(){
+  return <InventoryWorkspace catalog={products.map(({id,name,brand,material,color,stock})=>({id,name,brand,material,color,stock}))}/>;
 }

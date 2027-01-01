@@ -31,13 +31,13 @@ export default function ProductionQueue() {
   return (
     <section className="section">
       <Badge color="blue">
-        📋 Production Queue
+        📋 Demo Production Queue
       </Badge>
 
-      <h2>Queued Production</h2>
+      <h2>Sample Production Queue</h2>
 
       <p className="operations-muted">
-        Active orders prioritized by rush status and due date.
+        Sample orders prioritized by rush status and due date.
       </p>
 
       {queue.length === 0 ? (

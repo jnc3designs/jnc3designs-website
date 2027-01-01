@@ -1159,3 +1159,244 @@ Resume Forge #123 — Telemetry and Vercel Usage Optimization.
 JNC Bridge remains intentionally stopped.
 
 BUILD ONCE. IMPROVE FOREVER.
+
+
+---
+
+# Forge #125 — JNC3 Command Center
+
+Status: implemented on development branch, pending authenticated preview and production approval.
+
+- Responsive admin-only navigation and compact overview, original logo and existing authentication.
+- Reuses catalog and printer business engines; demo and static data explicitly labeled.
+- One shared fleet panel for overview and production, 60-second foreground polling with manual refresh and no overlapping requests.
+- Four registered printers and two unregistered positions; do not infer printer identities.
+- Existing public storefront redirects, admin URLs and Bridge API preserved.
+- See [Forge #125 scope and verification](FORGE-125-COMMAND-CENTER.md).
+
+Production remains at Forge #124.
+
+
+---
+
+# Forge #126 — Persistent Business Workspace
+
+Status: Development implementation; authenticated preview storage verification pending.
+
+- Customer directory with archive/restore, quote calculator and saved quotes.
+- Quote-to-order conversion, direct orders, stages, deadlines and rush priority.
+- Manual received payments, void corrections, balance calculation, real record-derived dashboard and order queue.
+- Clerk-authenticated Redis workspace scoped to account and deployment environment; optimistic revision checks with atomic writes.
+- Preview records are not automatically migrated to production. No live printer commands, Square charges, storefront edits or production merge.
+
+See [Forge #126](FORGE-126-BUSINESS-WORKSPACE.md) for setup and pilot verification.
+
+
+---
+
+# Forge #127 — Smart Filament Inventory
+
+Status: Development implementation; authenticated inventory pilot pending.
+
+Forge #126 owner preview verification: saved customer, order and quote; refresh persistence; quote conversion, payment and Printing stage update all confirmed by Jared.
+
+- Separate production spools (net grams) and retail lots (full rolls).
+- Review/import existing Supply catalog; actual costs optional and never inferred from retail price.
+- Atomic transfers, adjustments, ordered usage and usage reversal history.
+- Saved material cost option for quotes and real inventory metrics on overview.
+- Existing saved records transparently upgraded within the same workspace key and revision system. No public catalog changes or production merge. No automatic printer deductions or live telemetry changes.
+
+See [Forge #127](FORGE-127-INVENTORY.md).
+
+
+---
+
+# Forge #128 — Production Scheduling
+
+Status: Development implementation; owner preview pilot pending.
+
+- Persistent six-slot planning fleet; fifth X2D based on known equipment, sixth awaiting owner confirmation, with editable planning labels (not actual bridge registration).
+- Daily Central Time timeline, overnight intervals, duration and finish estimates, active order assignment and per-job status.
+- Validate overlaps on a printer, block simultaneous manual Printing states, flag deadlines/overdue estimates.
+- Multiple jobs can be assigned to one order; manually recorded outcomes remain independent from order stage and filament consumption.
+- Preserve previous workspace data and the public site. No printer controls, live Bridge changes, or production merge.
+
+See [Forge #128](FORGE-128-SCHEDULING.md).
+
+
+---
+
+# Forge #129 — Read-only Bridge Integration and Efficiency
+
+Status: Development implementation; controlled live verification pending.
+
+- Inspected the separate Bridge repository and confirmed its remote main is the earlier connector-driven publishing implementation. Documented optimized local checkpoint fe88061 not verified on the host; service remains stopped per prior project notes.
+- Owner-only GET with allowlisted fields; preview deployment rejects Bridge POST. Shared existing snapshot is read only after owner authorization.
+- Persistent exact-name mapping to six independently named planning slots; duplicate and ambiguous names excluded. No automatic physical identity association.
+- Cloud receipt AND per-printer timestamps required for freshness; ETA from reported remaining minutes and observation timestamp.
+- Manual default refresh, explicit 60s visible-tab watch mode, local aging, and shared account-keyed private workspace fetches.
+- No control commands, Bridge source edits, publishing restart, automatic inventory usage, or production merge.
+
+See [Forge #129](FORGE-129-BRIDGE.md).
+
+
+---
+
+# Forge #130 — Finances & Profitability
+
+Status: Development implementation; authenticated finance pilot pending.
+
+Forge #129 owner verified six live read-only fleet reports in Preview; Bridge source committed and pushed as `3bdada4` (includes centralized publishing `fe88061`). Vercel function usage measurement remains outstanding.
+
+- Private monthly cash ledger from real recorded receipts and expenses; no duplicate order payments.
+- Paid retail sales atomically reduce private stock; void corrects ledger and restores stock.
+- Known material costs and linked direct expenses, lifetime order contribution before other costs, separate quote estimates and monthly CSV.
+- No bank, payment processor, automated tax, printer control, production merge or public catalog changes.
+
+See [Forge #130](FORGE-130-FINANCES.md).
+
+
+---
+
+# Forge #131 — Business Calendar
+
+Status: Development implementation; authenticated calendar pilot pending.
+
+Forge #130 owner verified expense persistence, retail lot creation, sale deduction and void restoration.
+
+- Month, week and day calendar; source-derived customer deadlines and print jobs, color-coded category and priority filters.
+- Persistent manual markets, pickups, deliveries, maintenance and business events with Central Time, optional order linking, editing, completion/reopen and cancellation history.
+- Today's agenda on overview, overdue order notice, responsive selected-day agenda.
+- No external calendar sync, automatic reminders, printer reservations, production merge or automatic order status changes.
+
+See [Forge #131](FORGE-131-CALENDAR.md).
+
+
+---
+
+# Forge #132 — Printer Maintenance Management
+
+Status: Development implementation; authenticated maintenance pilot pending.
+
+Forge #131 owner verified all three calendar tests (existing records, new event persistence and view navigation, edit date).
+
+- Six persistent slot-based profiles; manually recorded meters, owner-defined date/hour maintenance intervals and due states.
+- Service log with parts/notes, recurrence, archive/restore and correction history.
+- Date-based calendar projection, overview indicators and atomic optional paid expense creation or existing expense linkage.
+- No automatic meter inference, printer commands, manufacturer interval assumptions, duplicate calendar events, or production merge.
+
+See [Forge #132](FORGE-132-MAINTENANCE.md).
+
+
+---
+
+# Forge #133 — Smart Alerts & Daily Priorities
+
+Status: Development implementation; authenticated daily-priority pilot pending.
+
+Forge #132 owner verified the three requested maintenance tests.
+
+- Daily priorities from actual saved orders, payments, jobs, inventory, maintenance, calendar and quotes with urgent/attention/planning severity.
+- Read-only fresh printer alerts, grouped unknown/stale or unconfigured states; overview reuses one fleet snapshot hook.
+- Source links, filters/search and persisted exact-condition, day-scoped review and undo. No source mutation or permanent dismissal.
+- No external notifications, live control, forecasts, payment handling or production merge.
+
+See [Forge #133](FORGE-133-PRIORITIES.md).
+
+---
+
+# Forge #134 — Operational Release Review
+
+Status: development implementation; authenticated release review, recovery drill and approval pending. Forge #133 owner reported all tests worked.
+
+- Release review, versioned checksum backup and local verification.
+- Deployed owner-only access, fail-closed preview branch scope, Bridge request hardening.
+- No production merge, restore, deletion or migration.
+
+See [Forge #134](FORGE-134-RELEASE-REVIEW.md).
+
+---
+
+# Forge #135 — Operational Launch Preparation
+
+Status: development implementation; owner preview recovery rehearsal, access/privacy checks, usage, and release approval pending. Forge #134 owner confirmed backup verification (revision 33, 31 records).
+
+- Preview-only synthetic isolated backup recovery, NX/expiry and verified cleanup.
+- Public analytics root separated from private admin document; unchanged URL paths.
+- Environment presence checks and rollout/rollback instructions, no live migration or merge.
+
+See [Forge #135](FORGE-135-LAUNCH-PREPARATION.md).
+
+---
+
+# Forge #136 — Production Readiness & Staged Activation
+
+Status: Preview implementation; rollout not approved. Forge #135 owner confirmed synthetic recovery and cleanup.
+
+- Production business writes default locked; owner activation requires an explicit production environment flag and separate deployment.
+- Owner-only scoped storage inspection, anonymous API GET smoke test, estimated daily usage.
+- No real restore, migration, production merge, printer command or configuration change.
+
+See [Forge #136](FORGE-136-PRODUCTION-READINESS.md).
+
+---
+
+# Forge #137 — Operational Launch Preparation
+
+Status: development implementation. Forge #136 owner confirmed preview integrity, estimator and signed-out navigation and three direct GET denials.
+
+- Local downloaded backup reader reconstruction and matched saved-workspace temporary recovery with explicit owner consent, no file upload, expiry and verified cleanup.
+- Production Clerk key-mode configuration indicator and additional production write gate.
+- No active data restore, migration, production merge or printer commands; actual disaster recovery workflow and launch decisions pending.
+
+See [Forge #137](FORGE-137-OPERATIONAL-LAUNCH.md).
+
+---
+
+# Forge #138 — Independent File Recovery Rehearsal
+
+Status: development implementation; owner Preview file recovery passed revision 33 / 31 records / 15 collections, exact comparison, no active source read and cleanup; post-rehearsal active workspace confirmation pending. Forge #137 owner confirmed matched recovery and Clerk mode.
+
+- Explicitly approved Preview test-backup upload to own server, strict bounded validation, isolated NX/expiry temporary recovery and verified cleanup without reading active workspace.
+- File-only source supports older backups and absent or damaged source keys; reports collection counts and exact match, not record contents.
+- Existing local verifier and no-upload matched rehearsal retained; no active restore, production merge, migration, deletion or printer commands.
+
+See [Forge #138](FORGE-138-DISASTER-RECOVERY.md).
+
+---
+
+# Forge #139 — Protected Operational Restoration
+
+Status: Preview owner verified December 31, 2026: protected restore revision 17 / 19 synthetic records / 15 collections, exact readback, overwrite blocked, cleanup confirmed; current workspace revision 33 / 31 records unchanged. Separate production approval pending.
+
+- Server-signed production-only backup format and owner-scoped atomic restore-to-missing-key, disabled until explicit approval and configured live Clerk/signing key, with normal business writes locked.
+- Preview synthetic drill uses same core with temporary NX/TTL, exact readback and second restore rejected; cleanup verified.
+- No actual active restore, production deployment, migration, flag change, or printer commands.
+
+See [Forge #139](FORGE-139-PROTECTED-RESTORE.md).
+
+---
+
+# Forge #140 — Final Operational Readiness
+
+Status: Preview owner verified checklist save, unchanged revision 33 / 31 records and structural checks; phone worked per owner Jan 1, 2027. Other manual checks and separate production approval pending.
+
+- Deployment-local manual readiness checklist, review export and proposed data setup; no business mutations or implicit launch approval.
+- Production writes require owner, storage, live Clerk and valid-format backup signing key; simultaneous restore/edit flags lock both.
+- Environment identification in desktop/mobile header, private response headers, anonymous checks include signed export.
+- 87 automated tests and local Next build passed. Actual mobile/account/provider verification pending. No production configuration or deployment changed.
+
+See [Forge #140](FORGE-140-FINAL-READINESS.md).
+
+---
+
+# Forge #141 — Production Environment Preparation
+
+Status: clean-start data plan owner agreed; implementation on Preview only. Provider configuration, cost review and production verification pending.
+
+- Dedicated production business Redis URL/token required; no fallback to legacy/Bridge storage; Preview existing storage preserved.
+- Owner-scoped legacy key existence check prevents production write/restore if existing or unconfirmed.
+- Production environment preparation panel, provider setup plan and barcode roadmap; no new resources, authentication changes, merge, deployment, or data mutation.
+- 92 automated tests passed; actual production verification not performed.
+
+See [Forge #141](FORGE-141-PRODUCTION-PREPARATION.md).

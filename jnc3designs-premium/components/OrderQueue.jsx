@@ -54,12 +54,12 @@ export default function OrderQueue() {
   return (
     <section className="section">
       <div className="operations-section-heading">
-        <Badge color="blue">📦 Live Order Data</Badge>
+        <Badge color="blue">📦 Demo Order Data</Badge>
 
-        <h2>Active Order Queue</h2>
+        <h2>Sample Order Queue</h2>
 
         <p>
-          Track payment, deadlines, and production progress from one place.
+          Sample records demonstrate the future order workflow; not a live business ledger.
         </p>
       </div>
 
