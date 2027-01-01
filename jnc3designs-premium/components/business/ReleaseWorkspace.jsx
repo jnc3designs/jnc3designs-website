@@ -1,5 +1,6 @@
 "use client";
 import {useState} from "react";
+import ProductionPreparation from "./ProductionPreparation";
 import LaunchChecklist from "./LaunchChecklist";
 import LaunchReadiness from "./LaunchReadiness";
 import MatchedRecovery from "./MatchedRecovery";
@@ -40,6 +41,7 @@ export default function ReleaseWorkspace({environment,configuration,protection,a
   }
   return <main className="cc-overview biz-workspace"><div className="cc-page-head"><div><h1>Release review</h1><p>Check workspace integrity and verify a backup before operational rollout.</p></div><button className="cc-button" disabled={busy||loading||working} onClick={refresh}>Refresh records</button></div>
   <div className="biz-workspace-notice">{environment} workspace · read-only business records · recovery controls depend on environment · no migration</div>
+  <ProductionPreparation environment={environment} configuration={configuration}/>
   <LaunchChecklist key={environment+":"+deployment} environment={environment} deployment={deployment} activation={activation} protection={protection}/>
   {error&&<div className="cc-notice" role="alert">{error}</div>}
   {audit?<section className="cc-panel"><div className="cc-section-heading"><div><h2>Workspace snapshot</h2><p>Revision {data.revision} · {environment} · {Math.ceil(audit.bytes/1024)} KB of {Math.floor(MAX_WORKSPACE_BYTES/1024)} KB storage limit</p></div><button className="cc-button cc-primary" disabled={loading||busy||working||!!error||audit.errors.length>0} onClick={download}>Download checksum-only backup</button></div>

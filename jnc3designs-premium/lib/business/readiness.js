@@ -1,6 +1,7 @@
 import {BusinessError} from "./model.js";
 import {workspaceKey} from "./scope.js";
 import {decodeWorkspace} from "./decode.js";
+import {businessStorageStatus,inspectLegacyWorkspace} from "./storage-config.js";
 import {inspectWorkspace} from "./backup.js";
 // Key prefixes indicate mode only, not validity or account identity.
 export function clerkKeyMode(env=process.env){
@@ -14,7 +15,7 @@ export function backupSigningKeyConfigured(env=process.env){
 }
 export function productionActivationChecks(env=process.env){
   return {
-    owner:!!env.JNC_OWNER_USER_ID,storage:!!(env.KV_REST_API_URL&&env.KV_REST_API_TOKEN),
+    owner:!!env.JNC_OWNER_USER_ID,storage:businessStorageStatus(env).configured,
     clerkLive:clerkKeyMode(env)==="Production",signingKey:backupSigningKeyConfigured(env),
     restoreLocked:env.JNC_ENABLE_PROTECTED_RESTORE!=="true",
     writeRequested:env.JNC_ENABLE_PRODUCTION_WRITES==="true",
@@ -30,13 +31,14 @@ export function assertBusinessWritesEnabled(env=process.env){
   if(!businessWritesEnabled(env))throw new BusinessError("Production business edits are locked. Approval, production authentication, storage and signing-key configuration, and disabled restoration are required.",403);
 }
 export function readinessConfiguration(env=process.env){
-  return {clerkMode:clerkKeyMode(env),environment:env.VERCEL_ENV==="production"?"Production":env.VERCEL_ENV==="preview"?"Preview":"Development",owner:!!env.JNC_OWNER_USER_ID,storage:!!(env.KV_REST_API_URL&&env.KV_REST_API_TOKEN),branch:env.VERCEL_ENV==="preview"?!!env.VERCEL_GIT_COMMIT_REF:null,bridgePublisher:env.VERCEL_ENV==="production"?!!env.JNC_BRIDGE_API_KEY:null,writesEnabled:businessWritesEnabled(env)};
+  return {clerkMode:clerkKeyMode(env),environment:env.VERCEL_ENV==="production"?"Production":env.VERCEL_ENV==="preview"?"Preview":"Development",owner:!!env.JNC_OWNER_USER_ID,storage:businessStorageStatus(env).configured,branch:env.VERCEL_ENV==="preview"?!!env.VERCEL_GIT_COMMIT_REF:null,storageBoundary:businessStorageStatus(env),bridgePublisher:env.VERCEL_ENV==="production"?!!env.JNC_BRIDGE_API_KEY:null,writesEnabled:businessWritesEnabled(env)};
 }
-export async function inspectScopedReadiness({userId,env=process.env,redis}){
+export async function inspectScopedReadiness({userId,env=process.env,redis,legacyRedis}){
   const key=workspaceKey(userId,env);
   const raw=await redis.get(key);
+  const legacy=env.VERCEL_ENV==="production"?(legacyRedis?await inspectLegacyWorkspace(key,legacyRedis):"unconfirmed"):null;
   const workspace=decodeWorkspace(raw);
   const audit=inspectWorkspace(workspace);
   // Only aggregates, never record content, storage keys or credential values.
-  return {configuration:readinessConfiguration(env),workspace:{exists:raw!==null,revision:workspace.revision,records:Object.values(audit.counts).reduce((a,b)=>a+b,0),bytes:audit.bytes,integrity:audit.errors.length===0},checkedAt:new Date().toISOString()};
+  return {configuration:readinessConfiguration(env),legacyWorkspace:legacy,workspace:{exists:raw!==null,revision:workspace.revision,records:Object.values(audit.counts).reduce((a,b)=>a+b,0),bytes:audit.bytes,integrity:audit.errors.length===0},checkedAt:new Date().toISOString()};
 }

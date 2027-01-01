@@ -1379,7 +1379,7 @@ See [Forge #139](FORGE-139-PROTECTED-RESTORE.md).
 
 # Forge #140 — Final Operational Readiness
 
-Status: Preview implementation; owner manual checklist/pilot and separate production approval pending.
+Status: Preview owner verified checklist save, unchanged revision 33 / 31 records and structural checks; phone worked per owner Jan 1, 2027. Other manual checks and separate production approval pending.
 
 - Deployment-local manual readiness checklist, review export and proposed data setup; no business mutations or implicit launch approval.
 - Production writes require owner, storage, live Clerk and valid-format backup signing key; simultaneous restore/edit flags lock both.
@@ -1387,3 +1387,16 @@ Status: Preview implementation; owner manual checklist/pilot and separate produc
 - 87 automated tests and local Next build passed. Actual mobile/account/provider verification pending. No production configuration or deployment changed.
 
 See [Forge #140](FORGE-140-FINAL-READINESS.md).
+
+---
+
+# Forge #141 — Production Environment Preparation
+
+Status: clean-start data plan owner agreed; implementation on Preview only. Provider configuration, cost review and production verification pending.
+
+- Dedicated production business Redis URL/token required; no fallback to legacy/Bridge storage; Preview existing storage preserved.
+- Owner-scoped legacy key existence check prevents production write/restore if existing or unconfirmed.
+- Production environment preparation panel, provider setup plan and barcode roadmap; no new resources, authentication changes, merge, deployment, or data mutation.
+- 92 automated tests passed; actual production verification not performed.
+
+See [Forge #141](FORGE-141-PRODUCTION-PREPARATION.md).

@@ -1,5 +1,6 @@
 import {createHmac,timingSafeEqual,randomUUID,randomBytes} from "node:crypto";
 import {isDeepStrictEqual} from "node:util";
+import {assertLegacyWorkspaceAbsent} from "./storage-config.js";
 import {BusinessError} from "./model.js";
 import {workspaceKey} from "./scope.js";
 import {createBackup} from "./backup.js";
@@ -57,8 +58,10 @@ export async function restoreSignedToEmpty({raw,environment,scope,key,redis,read
   }catch{throw new BusinessError("Restore not confirmed after writing. Keep edits locked and inspect storage. No automatic deletion or retry.",503);}
   return {status:"passed",...summary,completedAt:new Date().toISOString()};
 }
-export async function restoreProduction({userId,request,env=process.env,redis,readWorkspace,raw}){
+export async function restoreProduction({userId,request,env=process.env,redis,legacyRedis,readWorkspace,raw}){
   const scope=authorizeRestoreRequest(userId,request,env);
+  if(!legacyRedis)throw new BusinessError("Legacy workspace verification unavailable.",503);
+  await assertLegacyWorkspaceAbsent(scope,legacyRedis);
   return restoreSignedToEmpty({raw,environment:"Production",scope,key:env.JNC_BACKUP_SIGNING_KEY,redis,readWorkspace});
 }
 export async function runProtectedRestoreDrill({userId,env=process.env,redis,readWorkspace}){

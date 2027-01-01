@@ -70,7 +70,7 @@ export default function CommandCenterShell({ children, writesEnabled=true, envir
             </div>
           ))}
         </nav>
-        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #140</small></div></div>
+        <div className="cc-side-footer"><span className="cc-dot cc-dot-amber" /><div><strong>Operational rollout</strong><small>Forge #141</small></div></div>
       </aside>
       {menuOpen && <button type="button" className="cc-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
       <div className="cc-main">

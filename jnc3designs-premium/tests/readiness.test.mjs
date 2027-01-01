@@ -5,7 +5,7 @@ import {estimateDailyOperations} from "../lib/business/usage.js";
 import {workspaceKey} from "../lib/business/scope.js";
 import {emptyWorkspace} from "../lib/business/model.js";
 const preview={VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"branch",JNC_OWNER_USER_ID:"owner"};
-const prod={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner",NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_sample",CLERK_SECRET_KEY:"sk_live_sample",KV_REST_API_URL:"sample-url",KV_REST_API_TOKEN:"sample-token",JNC_BACKUP_SIGNING_KEY:"ab".repeat(32)};
+const prod={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner",NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_sample",CLERK_SECRET_KEY:"sk_live_sample",KV_REST_API_URL:"https://legacy.example.test",KV_REST_API_TOKEN:"sample-token",JNC_BUSINESS_REDIS_URL:"https://business.example.test",JNC_BUSINESS_REDIS_TOKEN:"sample-business-token",JNC_BACKUP_SIGNING_KEY:"ab".repeat(32)};
 test("production writes default locked, explicit true only; preview and development remain editable",()=>{
  for(const flag of [undefined,"false","TRUE","1",""])assert.throws(()=>assertBusinessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:flag}));
  assert.equal(businessWritesEnabled({...prod,JNC_ENABLE_PRODUCTION_WRITES:"true"}),true);
@@ -29,7 +29,7 @@ test("unauthorized readiness fails before storage; failed storage does not becom
  await assert.rejects(inspectScopedReadiness({userId:"owner",env:preview,redis}),/Unavailable/);
 });
 test("configuration never exposes values; usage estimate distinguishes requests from client calls",()=>{
- const config=readinessConfiguration({...prod,KV_REST_API_URL:"secret-url",KV_REST_API_TOKEN:"secret-token",JNC_BRIDGE_API_KEY:"secret-key"});
+ const config=readinessConfiguration({...prod,KV_REST_API_URL:"https://secret-url.example.test",KV_REST_API_TOKEN:"secret-token",JNC_BRIDGE_API_KEY:"secret-key"});
  assert.equal(config.bridgePublisher,true);assert.equal(config.storage,true);assert.ok(!JSON.stringify(config).includes("secret"));
  assert.deepEqual(estimateDailyOperations({bridgeHours:24,watchHours:4,watchTabs:1,workspaceReads:25,mutations:20}),{bridge:1440,watch:240,reads:25,writes:20,requests:1725,redisCalls:1745});
  assert.equal(estimateDailyOperations({bridgeHours:999,watchHours:-2,watchTabs:1,workspaceReads:"bad",mutations:0}).requests,1440);
@@ -49,7 +49,7 @@ test("production activation requires live-mode key prefixes and returns no crede
 test("production activation requires configured restore capability and both requested flags fail closed",async()=>{
  const {protectionConfiguration}=await import("../lib/business/protection-config.js");
  const active={...prod,JNC_ENABLE_PRODUCTION_WRITES:"true"};
- for(const missing of ["JNC_OWNER_USER_ID","KV_REST_API_URL","KV_REST_API_TOKEN","JNC_BACKUP_SIGNING_KEY"])assert.equal(businessWritesEnabled({...active,[missing]:""}),false);
+ for(const missing of ["JNC_OWNER_USER_ID","KV_REST_API_URL","KV_REST_API_TOKEN","JNC_BUSINESS_REDIS_URL","JNC_BUSINESS_REDIS_TOKEN","JNC_BACKUP_SIGNING_KEY"])assert.equal(businessWritesEnabled({...active,[missing]:""}),false);
  assert.equal(businessWritesEnabled({...active,JNC_BACKUP_SIGNING_KEY:"bad"}),false);
  assert.equal(businessWritesEnabled(active),true);
  const conflict={...active,JNC_ENABLE_PROTECTED_RESTORE:"true"};

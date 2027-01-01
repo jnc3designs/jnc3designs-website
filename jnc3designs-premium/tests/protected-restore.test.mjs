@@ -6,7 +6,7 @@ import {workspaceKey} from "../lib/business/scope.js";
 import {recoveryFixture} from "../lib/business/recovery.js";
 import {decodeWorkspace} from "../lib/business/decode.js";
 import {createBackup} from "../lib/business/backup.js";
-const env={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner",NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_example",CLERK_SECRET_KEY:"sk_live_example",KV_REST_API_URL:"example",KV_REST_API_TOKEN:"example",JNC_BACKUP_SIGNING_KEY:"01".repeat(32),JNC_ENABLE_PROTECTED_RESTORE:"true"};
+const env={VERCEL_ENV:"production",JNC_OWNER_USER_ID:"owner",NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:"pk_live_example",CLERK_SECRET_KEY:"sk_live_example",KV_REST_API_URL:"https://legacy.example.test",KV_REST_API_TOKEN:"example-old",JNC_BUSINESS_REDIS_URL:"https://business.example.test",JNC_BUSINESS_REDIS_TOKEN:"example-new",JNC_BACKUP_SIGNING_KEY:"01".repeat(32),JNC_ENABLE_PROTECTED_RESTORE:"true"};
 const preview={...env,VERCEL_ENV:"preview",VERCEL_GIT_COMMIT_REF:"forge"};
 const scope=workspaceKey("owner",env);
 const request=(origin="https://example.org",confirmation=RESTORE_CONFIRMATION)=>new Request("https://example.org/api/admin/protected-restore",{method:"POST",headers:{origin,"x-jnc-restore-confirmation":confirmation}});
@@ -18,7 +18,7 @@ function store(initial=[]){
 }
 const fixture=recoveryFixture();
 const signed=()=>signBackup(fixture,"Production",scope,env.JNC_BACKUP_SIGNING_KEY);
-const restore=async(redis,raw,options={})=>restoreProduction({userId:"owner",request:request(),env,redis,readWorkspace:reader,raw,...options});
+const restore=async(redis,raw,options={})=>restoreProduction({userId:"owner",request:request(),env,redis,legacyRedis:{exists:async()=>0},readWorkspace:reader,raw,...options});
 test("production restoration requires owner, live Clerk, valid key, explicit flag, locked writes and origin/consent",async()=>{
  for(const context of [preview,{...env,JNC_ENABLE_PROTECTED_RESTORE:"false"},{...env,JNC_ENABLE_PRODUCTION_WRITES:"true"},{...env,CLERK_SECRET_KEY:"sk_test_example"},{...env,JNC_BACKUP_SIGNING_KEY:"invalid"},{...env,KV_REST_API_TOKEN:""}]){
   assert.equal(protectionConfiguration(context).restoreEnabled,false);assert.throws(()=>authorizeRestoreRequest("owner",request(),context));
@@ -76,4 +76,10 @@ test("uncertain production write and failed Preview cleanup never report a pass"
  const t=store();t.redis.del=async()=>0;
  await assert.rejects(runProtectedRestoreDrill({userId:"owner",env:preview,redis:t.redis,readWorkspace:reader}),/cleanup not confirmed/);
  assert.equal(t.calls[0][2].ex,900);
+});
+test("production restoration cannot use a missing or occupied legacy guard",async()=>{
+ const {redis,calls}=store(),raw=JSON.stringify(await signed());
+ for(const legacyRedis of [null,{exists:async()=>1},{exists:async()=>null}]){
+  await assert.rejects(restore(redis,raw,{legacyRedis}));assert.equal(calls.length,0);
+ }
 });
